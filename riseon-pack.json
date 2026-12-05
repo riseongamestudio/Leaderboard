@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "repository": "riseongamestudio/Leaderboard",
+  "packages": [
+    {
+      "name": "com.riseon.leaderboard",
+      "path": ".",
+      "namespace": "RiseOn.Leaderboard"
+    }
+  ]
+}

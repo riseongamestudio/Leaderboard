@@ -1,0 +1,31 @@
+name: Pack lint
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  lint:
+    if: github.repository != 'riseongamestudio/PackageTemplate'
+    uses: riseongamestudio/upm/.github/workflows/pack-lint.yml@b403a171a08137b804938f6272df4b8001dfdf5f
+    with:
+      tooling-sha: b403a171a08137b804938f6272df4b8001dfdf5f
+  template:
+    if: github.repository == 'riseongamestudio/PackageTemplate'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Initialize and validate the actual skeleton
+        run: python -B .github/scripts/check_template.py

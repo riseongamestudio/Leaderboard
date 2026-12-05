@@ -1,0 +1,13 @@
+name: Generator
+on: [push, pull_request]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.321'
+      - run: dotnet restore 'Generator~/Tests/AnalyzerChecks.csproj' --locked-mode
+      - run: dotnet run --project 'Generator~/Tests/AnalyzerChecks.csproj' -c Release --no-restore
+      - run: cmp 'Generator~/bin/Release/netstandard2.0/RiseOnLeaderboardGenerator.dll' Runtime/Analyzers/RiseOnLeaderboardGenerator.dll

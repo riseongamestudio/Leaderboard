@@ -1,0 +1,11 @@
+{
+  "name": "RiseOn.Leaderboard.Requirements",
+  "rootNamespace": "RiseOn.Leaderboard.Requirements",
+  "references": [],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "defineConstraints": [],
+  "noEngineReferences": true,
+  "autoReferenced": false
+}

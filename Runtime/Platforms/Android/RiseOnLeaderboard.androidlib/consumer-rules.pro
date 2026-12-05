@@ -1,0 +1,2 @@
+-keep class com.riseon.leaderboard.LeaderboardBridge { *; }
+-keep class com.riseon.leaderboard.LeaderboardBridge$* { *; }

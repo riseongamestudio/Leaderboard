@@ -1,0 +1,29 @@
+{
+  "name": "RiseOn.Leaderboard.Tests",
+  "rootNamespace": "RiseOn.Leaderboard.Tests",
+  "references": [
+    "RiseOn.Leaderboard",
+    "RiseOn.Leaderboard.Editor",
+    "RiseOn.Auth",
+    "RiseOn.Utils.Editor",
+    "RiseOn.Bootstrapper"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll",
+    "Sirenix.OdinInspector.Editor.dll",
+    "Sirenix.OdinInspector.Attributes.dll",
+    "Sirenix.Utilities.Editor.dll",
+    "Sirenix.Utilities.dll"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ]
+}

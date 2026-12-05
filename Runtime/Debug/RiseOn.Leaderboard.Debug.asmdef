@@ -1,0 +1,13 @@
+{
+  "name": "RiseOn.Leaderboard.Debug",
+  "rootNamespace": "RiseOn.Leaderboard.Debug",
+  "references": [
+    "RiseOn.Leaderboard",
+    "RiseOn.Auth",
+    "RiseOn.Debug.Tools"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "UNITY_EDITOR || DEBUG_TOOLS"
+  ]
+}

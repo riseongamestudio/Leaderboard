@@ -1,0 +1,68 @@
+﻿using System;
+using System.Collections;
+using System.Threading;
+using System.Threading.Tasks;
+using NUnit.Framework;
+using RiseOn.Auth;
+using RiseOn.Leaderboard.Editor;
+using UnityEngine;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+namespace RiseOn.Leaderboard.Tests {
+    internal sealed class LeaderboardPlayTests {
+        private LeaderboardCatalog catalog;
+        private BoardKey<long> key;
+        private SimulationPlatform simulation;
+        [UnitySetUp] public IEnumerator Setup() {
+            LeaderboardThread.Capture();
+            var auth = AuthSdk.ConnectAsync(); while (!auth.IsCompleted) yield return null;
+            Assert.That(auth.Result.Succeeded && AuthSdk.State.Status is AuthStatus.SignedIn, Is.True);
+            yield return null;
+            LeaderboardSdk.Shutdown();
+            var board = new BoardDefinition { fields = new() { new ScoreField { max = 100 } } };
+            catalog = ScriptableObject.CreateInstance<LeaderboardCatalog>(); catalog.boards.Add(board);
+            key = BoardKey<long>.FromCatalog(board.guid, board.DefinitionVersion, value => new[] { value }, values => values[0]);
+            simulation = new SimulationPlatform { scenario = LeaderboardScenario.Normal }; LeaderboardSdk.Initialize(catalog, simulation);
+        }
+        [UnityTearDown] public IEnumerator Cleanup() { LeaderboardSdk.Shutdown(); UnityEngine.Object.Destroy(catalog); yield return null; }
+        [UnityTest] public IEnumerator SimulationUIUsesDocumentAndActualCloseCompletion() {
+            var show = LeaderboardSdk.ShowAsync(key); yield return null;
+            var host = GameObject.Find("Leaderboard simulation (Editor only)"); Assert.That(host, Is.Not.Null); Assert.That(host.GetComponent<UIDocument>(), Is.Not.Null);
+            Assert.That(show.IsCompleted, Is.False);
+            var busy = LeaderboardSdk.ShowAsync(key); while (!busy.IsCompleted) yield return null; Assert.That(busy.Result.Code, Is.EqualTo(LeaderboardCode.Busy));
+            SimulationView.Finish(LeaderboardCode.Closed); for (var i = 0; i < 120 && !show.IsCompleted; i++) yield return null;
+            Assert.That(show.IsCompleted, Is.True); Assert.That(show.Result.Code, Is.EqualTo(LeaderboardCode.Closed));
+        }
+        [UnityTest] public IEnumerator FriendsGrantAndRevokeRetainsNativeScope() {
+            if (AuthSdk.State.Platform is not AuthPlatform.Android) Assert.Ignore("Android consent simulation uses Auth's Android profile.");
+            simulation.scenario = LeaderboardScenario.ConsentRequired;
+            var denied = LeaderboardSdk.LoadTopAsync(key, 1, BoardScope.Friends); while (!denied.IsCompleted) yield return null;
+            Assert.That(denied.Result.Code, Is.EqualTo(LeaderboardCode.ConsentRequired));
+            var consent = LeaderboardSdk.RequestFriendsAccessAsync(); yield return null; SimulationView.Finish(LeaderboardCode.Granted);
+            for (var i = 0; i < 120 && !consent.IsCompleted; i++) yield return null;
+            Assert.That(consent.IsCompleted, Is.True); Assert.That(consent.Result.Code, Is.EqualTo(LeaderboardCode.Granted));
+            var page = LeaderboardSdk.LoadTopAsync(key, 1, BoardScope.Friends); while (!page.IsCompleted) yield return null; Assert.That(page.Result.Succeeded, Is.True);
+            simulation.Revoke(); var stale = LeaderboardSdk.LoadMoreAsync(page.Result.Value.Next); while (!stale.IsCompleted) yield return null; Assert.That(stale.Result.Code, Is.EqualTo(LeaderboardCode.StaleCursor));
+        }
+        [UnityTest] public IEnumerator PendingLoadCompletesAfterNativeCallback() {
+            var first = LeaderboardSdk.LoadTopAsync(key, 1); while (!first.IsCompleted) yield return null;
+            simulation.scenario = LeaderboardScenario.Pending;
+            var load = LeaderboardSdk.LoadMoreAsync(first.Result.Value.Next);
+            var busy = LeaderboardSdk.LoadMoreAsync(first.Result.Value.Next); while (!busy.IsCompleted) yield return null; Assert.That(busy.Result.Code, Is.EqualTo(LeaderboardCode.Busy));
+            for (var i = 0; i < 120 && simulation.PendingCount is 0; i++) yield return null;
+            Assert.That(simulation.PendingCount, Is.EqualTo(1));
+            simulation.CompletePending();
+            for (var i = 0; i < 120 && !load.IsCompleted; i++) yield return null;
+            Assert.That(load.IsCompleted, Is.True, "The native callback must finish the managed operation."); Assert.That(load.Result.Code, Is.EqualTo(LeaderboardCode.Canceled));
+        }
+        [UnityTest] public IEnumerator CancelAfterSubmitDispatchHasUnknownOutcome() {
+            simulation.scenario = LeaderboardScenario.Pending; using var cancellation = new CancellationTokenSource();
+            var submit = LeaderboardSdk.SubmitAsync(key, 5, token: cancellation.Token);
+            for (var i = 0; i < 120 && simulation.PendingSubmitCount is 0; i++) yield return null;
+            Assert.That(simulation.PendingSubmitCount, Is.EqualTo(1)); cancellation.Cancel();
+            for (var i = 0; i < 120 && !submit.IsCompleted; i++) yield return null;
+            Assert.That(submit.IsCompleted, Is.True); Assert.That(submit.Result.Code, Is.EqualTo(LeaderboardCode.UnknownOutcome));
+            simulation.CompletePending(); yield return null; Assert.That(submit.Result.Code, Is.EqualTo(LeaderboardCode.UnknownOutcome));
+        }
+    }
+}

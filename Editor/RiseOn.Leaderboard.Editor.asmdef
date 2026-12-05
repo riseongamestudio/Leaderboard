@@ -1,0 +1,16 @@
+{
+  "name": "RiseOn.Leaderboard.Editor",
+  "rootNamespace": "RiseOn.Leaderboard.Editor",
+  "references": [
+    "RiseOn.Leaderboard",
+    "RiseOn.Auth",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Utils.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ]
+}

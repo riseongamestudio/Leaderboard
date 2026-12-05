@@ -1,0 +1,13 @@
+{
+  "name": "RiseOn.Leaderboard",
+  "rootNamespace": "RiseOn.Leaderboard",
+  "references": [
+    "RiseOn.Auth",
+    "RiseOn.Bootstrapper",
+    "RiseOn.Debug"
+  ],
+  "includePlatforms": [],
+  "defineConstraints": [
+    "ODIN_INSPECTOR"
+  ]
+}

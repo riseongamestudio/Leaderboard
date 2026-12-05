@@ -1,0 +1,30 @@
+{
+  "name": "RiseOn.Leaderboard.GameKit",
+  "rootNamespace": "RiseOn.Leaderboard.GameKit",
+  "references": [
+    "RiseOn.Leaderboard",
+    "RiseOn.Auth",
+    "Apple.GameKit",
+    "Apple.Core"
+  ],
+  "includePlatforms": [
+    "iOS"
+  ],
+  "defineConstraints": [
+    "ODIN_INSPECTOR",
+    "LEADERBOARD_SUPPORT_GAMEKIT",
+    "LEADERBOARD_SUPPORT_APPLE_CORE"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.apple.unityplugin.gamekit",
+      "expression": "[4.1.0,4.2.0)",
+      "define": "LEADERBOARD_SUPPORT_GAMEKIT"
+    },
+    {
+      "name": "com.apple.unityplugin.core",
+      "expression": "[3.3.0,3.4.0)",
+      "define": "LEADERBOARD_SUPPORT_APPLE_CORE"
+    }
+  ]
+}

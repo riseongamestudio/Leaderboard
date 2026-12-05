@@ -1,0 +1,1 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.riseon.leaderboard"><application><activity android:name="com.riseon.leaderboard.LeaderboardBridge$NativeUI" android:exported="false" android:theme="@android:style/Theme.Translucent.NoTitleBar" /></application></manifest>
