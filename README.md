@@ -19,9 +19,9 @@ Dev Unity dùng `com.riseon.leaderboard` để submit điểm, đọc trang và 
 | Unity 6000.3; baseline kiểm 6000.3.19f1 | Unity Hub | Editor, Android, iOS |
 | Odin Inspector | Cài thủ công; `ODIN_INSPECTOR` cho target đang dùng | Gate mọi assembly RiseOn; settings |
 | Auth 1.0.0 | Tự cài theo package.json | Kết nối, danh tính và session native |
-| Bootstrapper 1.0.0 | Tự cài | `LeaderboardSdk.Boot` |
-| Debug 1.0.0 | Tự cài | Panel board/score trong công cụ dev |
-| Utils 4.1.0 | Tự cài | Settings, Undo, CodeRename |
+| Bootstrapper 2.0.0 | Tự cài | `LeaderboardSdk.Boot` |
+| Debug 2.0.0 | Tự cài | Panel board/score trong công cụ dev |
+| Utils 5.0.0 | Tự cài | Settings, Undo, CodeRename |
 | Google Play Games 2.3.0 | Tự cài từ registry RiseOn | Android; bridge dùng Play Services Games v2 22.1.0 |
 | Apple GameKit 4.1.0 + Core 3.3.0, source release 27.0 | Dev iOS cài rõ ràng trên Mac từ artifact native đã build | Adapter Game Center và liên kết native |
 | Các Unity modules trong package.json | Tự cài | JNI, UI Toolkit, ảnh managed |
@@ -30,13 +30,17 @@ Dev Android dùng SDK/toolchain theo Unity và cấu hình Play Games của Auth
 
 ## Cài đặt
 
-Dev dùng checkout local này bằng dependency sau trong `Packages/manifest.json`:
+Dev cấu hình registry bên dưới rồi thêm package vào `Packages/manifest.json`:
+
+<!-- riseon:self-install -->
 
 ```json
-"com.riseon.leaderboard": "file:D:/Unity/Projects/Leaderboard"
+"com.riseon.leaderboard": "1.0.0"
 ```
 
-Dev thêm registry để lấy các dependency đã phát hành:
+<!-- /riseon:self-install -->
+
+Dev thêm registry để lấy package và các dependency đã phát hành:
 
 ```json
 "scopedRegistries": [
@@ -53,7 +57,9 @@ Dev thêm registry để lấy các dependency đã phát hành:
 ]
 ```
 
-Dev iOS build native Apple theo [hướng dẫn chính thức](https://github.com/apple/unityplugins/blob/27.0/Documentation/BuildScript.md), rồi thêm hai tarball/local package đúng phiên bản vào manifest trên Mac. Dev không dùng source tarball chưa có native libraries như một artifact sẵn sàng chạy. Repo được khai báo trong metadata: `https://github.com/riseongamestudio/Leaderboard.git`; checkout này chưa được phát hành lên registry.
+Dev bảo trì dùng Git bằng `https://github.com/riseongamestudio/Leaderboard.git` hoặc local bằng `file:D:/Unity/Projects/Leaderboard` khi chủ động phát triển package.
+
+Dev iOS build native Apple theo [hướng dẫn chính thức](https://github.com/apple/unityplugins/blob/27.0/Documentation/BuildScript.md), rồi thêm hai tarball/local package đúng phiên bản vào manifest trên Mac. Dev không dùng source tarball chưa có native libraries như một artifact sẵn sàng chạy. Repo được khai báo trong metadata: `https://github.com/riseongamestudio/Leaderboard.git`; dev cài phiên bản registry theo manifest ở trên.
 
 ## Tổng quan
 
@@ -113,7 +119,7 @@ Dev xử lý cảnh báo `ROLB001` khi gọi trực tiếp API leaderboard đã 
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Dev native kiểm lifecycle, bridge và giới hạn bằng chứng |
 | [Editor](Editor/README.md) | Dev thiết lập catalog, ID nguồn, Apply/Refactor/Revert |
 | [Tests](Tests/README.md) | Người kiểm chạy EditMode, PlayMode, analyzer và artifact probes |
-| [Generator~](Generator~/README.md) | Người bảo trì rebuild DLL analyzer có pin |
+| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v1.0.0/Generator~/README.md) | Người bảo trì rebuild DLL analyzer có pin |
 
 ## Lịch sử thay đổi
 

@@ -9,3 +9,5 @@
 /.gitignore export-ignore
 /.riseon-cache export-ignore
 /.riseon-state export-ignore
+/global.json export-ignore
+/global.json.meta export-ignore

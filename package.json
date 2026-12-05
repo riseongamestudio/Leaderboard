@@ -9,9 +9,9 @@
   },
   "dependencies": {
     "com.riseon.auth": "1.0.0",
-    "com.riseon.bootstrapper": "1.0.0",
-    "com.riseon.debug": "1.0.0",
-    "com.riseon.utils": "4.1.0",
+    "com.riseon.bootstrapper": "2.0.0",
+    "com.riseon.debug": "2.0.0",
+    "com.riseon.utils": "5.0.0",
     "com.google.play.games": "2.3.0",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",
@@ -22,5 +22,5 @@
     "type": "git",
     "url": "https://github.com/riseongamestudio/Leaderboard.git"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Leaderboard/blob/main/README.md"
+  "documentationUrl": "https://github.com/riseongamestudio/Leaderboard/blob/v1.0.0/README.md"
 }

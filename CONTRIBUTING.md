@@ -13,3 +13,4 @@ Người bảo trì giữ vendor baseline và provenance. Android Task callbacks
 Người kiểm chạy batchmode trên project dùng một lần; native build helper thay cấu hình probe, không chạy trên game. Người kiểm tách compile/link, runtime LocalOnly và SignedIn service evidence. Ảnh settings chạy trên desktop ẩn, không mở cửa sổ trên desktop người dùng.
 
 Người bảo trì chạy tooling được pin trong riseon-tooling.json, analyzer checks, EditMode/PlayMode, Player scripts Android/iOS và negative Odin gate. Người bảo trì giữ báo cáo/log ngoài repo và ghi thay đổi vào CHANGELOG [Unreleased]. Người phát hành cần quyền riêng cho push/tag/registry và phải có console/account/signing phù hợp để nghiệm thu native service.
+Người bảo trì đối chiếu [chuẩn tooling được pin](https://github.com/riseongamestudio/upm/blob/a3c1aecd1ebd3c7837df08f4e1bda76c883b91b5/CONTRIBUTING.md) khi cập nhật launcher hoặc workflow.

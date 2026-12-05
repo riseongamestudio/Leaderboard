@@ -4,6 +4,12 @@ Dev tích hợp dùng định dạng [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-05
+
+### Phát hành
+
+- Dev cài Auth 1.0.0, Bootstrapper 2.0.0, Debug 2.0.0 và Utils 5.0.0 đã phát hành từ registry RiseOn.
+
 ### Sửa
 
 - Dev cài package vào project mới import được metadata Unity; GUID và cấu hình importer giữ nguyên.
