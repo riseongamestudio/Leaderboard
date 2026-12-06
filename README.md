@@ -18,11 +18,11 @@ Dev Unity dùng `com.riseon.leaderboard` để submit điểm, đọc trang và 
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
 | Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
-| `com.riseon.auth` | 2.0.0 | Registry RiseOn; file: khi chờ bản cùng đợt | Session và AuthPlayer |
-| `com.riseon.bootstrapper` | 3.0.0 | Registry RiseOn; file: khi chờ bản cùng đợt | BootStep và thứ tự khởi động |
-| `com.riseon.debug` | 3.0.0 | Registry RiseOn; file: khi chờ bản cùng đợt | Menu kiểm cho dev |
-| `com.riseon.utils` | 5.1.1 | Registry RiseOn; file: khi chờ bản cùng đợt | Controls Editor và CodeRename |
-| `com.google.play.games` | 2.3.0 | Registry RiseOn; file: khi chờ bản cùng đợt | Play Games v2 trên Android |
+| `com.riseon.auth` | 2.0.0 | Registry RiseOn | Session và AuthPlayer |
+| `com.riseon.bootstrapper` | 3.0.0 | Registry RiseOn | BootStep và thứ tự khởi động |
+| `com.riseon.debug` | 3.0.0 | Registry RiseOn | Menu kiểm cho dev |
+| `com.riseon.utils` | 5.1.1 | Registry RiseOn | Controls Editor và CodeRename |
+| `com.google.play.games` | 2.3.0 | Registry RiseOn | Play Games v2 trên Android |
 | `com.unity.modules.androidjni` | 1.0.0 | Module Unity | Module runtime của pack |
 | `com.unity.modules.uielements` | 1.0.0 | Module Unity | Module runtime của pack |
 | `com.unity.modules.unitywebrequesttexture` | 1.0.0 | Module Unity | Module runtime của pack |
@@ -39,7 +39,7 @@ Dev cấu hình registry bên dưới rồi thêm package vào `Packages/manifes
 <!-- riseon:self-install -->
 
 ```json
-"com.riseon.leaderboard": "1.0.0"
+"com.riseon.leaderboard": "2.0.0"
 ```
 
 <!-- /riseon:self-install -->
@@ -67,7 +67,7 @@ Dev iOS build native Apple theo [hướng dẫn chính thức](https://github.co
 
 ## Tổng quan
 
-Dev dùng checkout này với API Leaderboard 2.0.0 đề xuất trong CHANGELOG [Unreleased]; dev trỏ `file:` tới cả ba pack social và Debug cùng đợt cho tới khi các dependency đó được served. Người phát hành giữ version package hiện tại cho tới bước release.
+Dev cài Leaderboard 2.0.0 và các dependency bằng version registry trong package.json. Dev nâng từ 1.0.0 đọc cách đổi public result và đường dẫn asset trong CHANGELOG.
 
 Game đọc `LeaderboardResult<T>.Succeeded`, `Value`, `Error`; game đọc lỗi native bằng `Code`, `Operation`, `Platform`, `Message`, `VendorDomain`, `VendorCode`. Game dùng `LeaderboardResult` cho thao tác không trả dữ liệu; `default(LeaderboardResult)` là NotInitialized và không thành công.
 
@@ -132,7 +132,7 @@ Dev xử lý cảnh báo `ROLB001` khi gọi trực tiếp API leaderboard đã 
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Dev native kiểm lifecycle, bridge và giới hạn bằng chứng |
 | [Editor](Editor/README.md) | Dev thiết lập catalog, ID nguồn, Apply catalog and outputs / Refactor usages / Discard edits and pending rename |
 | [Tests](Tests/README.md) | Người kiểm chạy EditMode, PlayMode, analyzer và artifact probes |
-| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v1.0.0/Generator~/README.md) | Người bảo trì rebuild DLL analyzer có pin |
+| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v2.0.0/Generator~/README.md) | Người bảo trì rebuild DLL analyzer có pin |
 
 ## Lịch sử thay đổi
 

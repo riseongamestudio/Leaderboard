@@ -4,7 +4,9 @@ Dev tích hợp dùng định dạng [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
-Version đề xuất cho người phát hành: **2.0.0** (major, đổi tên public result).
+## [2.0.0] - 2026-12-06
+
+Người nâng từ 1.0.0 đổi tên public result theo hướng dẫn bên dưới (major 2.0.0).
 
 ### Thay đổi
 
@@ -21,8 +23,8 @@ Version đề xuất cho người phát hành: **2.0.0** (major, đổi tên pub
 - Game dùng `Succeeded`, `Value`, `Error` cho kết quả và `VendorDomain`/`VendorCode` cho metadata lỗi native; game có thể using cả ba namespace social mà không cần alias.
 - Dev chọn tab trong dock mô phỏng chung, cuộn vùng điều khiển khi hẹp và bấm Bring controls forward để nâng dock; dev vẫn cấu hình Overlay order của pack.
 - Dev chạy startup qua BootStep; API trước startup trả lỗi rõ. Game trên desktop/WebGL nhận Unsupported, Boot báo NotApplicable và không gọi SDK native.
-- Dev cài Bootstrapper 3.0.0, Debug 3.0.0 và Utils 5.1.1; người phát hành chờ Debug 3.0.0 cùng đợt được served.
-- Dev cài Auth 2.0.0 cùng đợt; người phát hành chờ Auth được served trước package này.
+- Dev cài Bootstrapper 3.0.0, Debug 3.0.0 và Utils 5.1.1.
+- Dev cài Auth 2.0.0 từ registry RiseOn.
 - Dev chuyển hai asset `RiseOnLeaderboardSettings.asset`, `RiseOnLeaderboardCatalog.asset` từ `Assets/Resources` sang `Assets/RiseOn/Leaderboard/Resources`; dev chuyển toàn bộ `Assets/Generated/RiseOn/Leaderboard` sang `Assets/RiseOn/Leaderboard/Generated` và giữ `.meta`. Tool chỉ tạo đường dẫn mới khi dev bấm; dev bấm **Apply catalog and outputs** một lần sau khi chuyển asset để lưu snapshot dùng cho **Discard edits and pending rename**.
 - Dev dùng **Apply catalog and outputs** để ghi catalog/code; **Discard edits and pending rename** khôi phục mọi catalog draft và đảo pending refactor, giữ output đã ghi bằng **Apply catalog and outputs** và Boot settings. Dev rời trang phải chọn một trong hai phạm vi đó.
 - Dev bấm **Apply catalog and outputs** để sinh code được gate ODIN_INSPECTOR; dev bỏ Odin chỉ nhận lỗi Requirements, không kéo lỗi từ Boards.g.cs.
