@@ -32,7 +32,7 @@ namespace RiseOn.Leaderboard.Editor {
             }
         }
         internal static Plan Preview(Type type, IReadOnlyCollection<(string From, string To)> renames) {
-            if (File.Exists(InversePath)) throw new InvalidOperationException("Apply or Revert the pending refactor before previewing another rename.");
+            if (File.Exists(InversePath)) throw new InvalidOperationException("Choose " + LeaderboardActions.ApplyCatalog + " or " + LeaderboardActions.DiscardCatalog + " before previewing another rename.");
             var snapshots = Scripts().Select(Path.GetFullPath).ToDictionary(path => path, File.ReadAllBytes, StringComparer.OrdinalIgnoreCase);
             var editor = CodeRename.Preview(type, renames);
             if (renames.Count is 0) return new Plan(editor, Array.Empty<Change>(), renames.ToArray(), snapshots);
@@ -95,9 +95,9 @@ namespace RiseOn.Leaderboard.Editor {
         }
         internal static void Apply(Plan plan) {
             if (plan == null) throw new ArgumentNullException(nameof(plan));
-            if (File.Exists(InversePath)) throw new InvalidOperationException("Apply or Revert the pending refactor first.");
+            if (File.Exists(InversePath)) throw new InvalidOperationException("Choose " + LeaderboardActions.ApplyCatalog + " or " + LeaderboardActions.DiscardCatalog + " for the pending refactor first.");
             var allowed = Scripts().Select(Path.GetFullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (!allowed.SetEquals(plan.sources.Keys)) throw new InvalidOperationException("Project scripts changed. Preview Leaderboard renames again.");
+            if (!allowed.SetEquals(plan.sources.Keys)) throw new InvalidOperationException("Project scripts changed. Choose " + LeaderboardActions.PreviewRenames + " again.");
             foreach (var source in plan.sources) if (!File.ReadAllBytes(source.Key).SequenceEqual(source.Value)) throw new InvalidOperationException("Leaderboard rename preview is stale: " + source.Key);
             foreach (var change in plan.changes) {
                 if (!allowed.Contains(change.Path) || !File.Exists(change.Path) || Convert.ToBase64String(File.ReadAllBytes(change.Path)) != change.Before) throw new InvalidOperationException("Leaderboard rename preview is stale: " + change.Path);
@@ -117,16 +117,16 @@ namespace RiseOn.Leaderboard.Editor {
                 var failed = new List<string>();
                 try { File.Delete(InversePath); } catch (Exception restore) { failed.Add(InversePath + ": " + restore.Message); }
                 foreach (var path in plan.Paths) { try { File.WriteAllBytes(path, plan.sources[path]); } catch (Exception restore) { failed.Add(path + ": " + restore.Message); } }
-                throw new IOException(failed.Count is 0 ? "Refactor failed; original script bytes were restored." : "Refactor failed and some scripts could not be restored:\n" + string.Join("\n", failed), error);
+                throw new IOException(failed.Count is 0 ? LeaderboardActions.RefactorUsages + " failed; original script bytes were restored." : LeaderboardActions.RefactorUsages + " failed and some scripts could not be restored:\n" + string.Join("\n", failed), error);
             }
         }
         internal static void Revert(IReadOnlyCollection<(string From, string To)> renames) {
-            if (!File.Exists(InversePath)) throw new InvalidOperationException("The pending refactor inverse is missing. Apply the refactored names before previewing a reverse rename.");
+            if (!File.Exists(InversePath)) throw new InvalidOperationException("The pending refactor inverse is missing. Choose " + LeaderboardActions.ApplyCatalog + " for the refactored names before previewing a reverse rename.");
             var inverse = JsonUtility.FromJson<Inverse>(File.ReadAllText(InversePath));
             if (inverse?.Sources == null || inverse.Renames == null || !inverse.Renames.Select(pair => (pair.From, pair.To)).ToHashSet().SetEquals(renames)) throw new InvalidOperationException("The pending refactor does not match these board names.");
             var allowed = Scripts().Select(Path.GetFullPath).ToHashSet(StringComparer.OrdinalIgnoreCase);
-            if (!allowed.SetEquals(inverse.Sources.Select(source => source.Path))) throw new InvalidOperationException("Project scripts changed after refactoring. Restore the script set or Apply before reverse refactoring.");
-            foreach (var source in inverse.Sources) if (Convert.ToBase64String(File.ReadAllBytes(source.Path)) != source.After) throw new InvalidOperationException("The refactor inverse is stale: " + source.Path + ". Restore the script bytes or Apply before reverse refactoring.");
+            if (!allowed.SetEquals(inverse.Sources.Select(source => source.Path))) throw new InvalidOperationException("Project scripts changed after refactoring. Restore the script set or choose " + LeaderboardActions.ApplyCatalog + " before reverse refactoring.");
+            foreach (var source in inverse.Sources) if (Convert.ToBase64String(File.ReadAllBytes(source.Path)) != source.After) throw new InvalidOperationException("The refactor inverse is stale: " + source.Path + ". Restore the script bytes or choose " + LeaderboardActions.ApplyCatalog + " before reverse refactoring.");
             var changes = inverse.Sources.Where(source => source.Before != source.After).ToArray();
             try {
                 foreach (var change in changes) File.WriteAllBytes(change.Path, Convert.FromBase64String(change.Before));
@@ -134,7 +134,7 @@ namespace RiseOn.Leaderboard.Editor {
             } catch (Exception error) {
                 var failed = new List<string>();
                 foreach (var change in changes) { try { File.WriteAllBytes(change.Path, Convert.FromBase64String(change.After)); } catch (Exception restore) { failed.Add(change.Path + ": " + restore.Message); } }
-                throw new IOException(failed.Count is 0 ? "Revert failed; refactored script bytes were restored." : "Revert failed and some scripts could not be restored:\n" + string.Join("\n", failed), error);
+                throw new IOException(failed.Count is 0 ? LeaderboardActions.DiscardCatalog + " failed; refactored script bytes were restored." : LeaderboardActions.DiscardCatalog + " failed and some scripts could not be restored:\n" + string.Join("\n", failed), error);
             }
             AssetDatabase.Refresh();
         }

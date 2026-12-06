@@ -15,8 +15,8 @@ namespace RiseOn.Leaderboard.Tests {
         private SimulationPlatform simulation;
         [UnitySetUp] public IEnumerator Setup() {
             LeaderboardThread.Capture();
-            var auth = AuthSdk.ConnectAsync(); while (!auth.IsCompleted) yield return null;
-            Assert.That(auth.Result.Succeeded && AuthSdk.State.Status is AuthStatus.SignedIn, Is.True);
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn) && AuthSdk.State.Status is AuthStatus.SignedIn, Is.True);
             yield return null;
             LeaderboardSdk.Shutdown();
             var board = new BoardDefinition { fields = new() { new ScoreField { max = 100 } } };
@@ -27,7 +27,7 @@ namespace RiseOn.Leaderboard.Tests {
         [UnityTearDown] public IEnumerator Cleanup() { LeaderboardSdk.Shutdown(); UnityEngine.Object.Destroy(catalog); yield return null; }
         [UnityTest] public IEnumerator SimulationUIUsesDocumentAndActualCloseCompletion() {
             var show = LeaderboardSdk.ShowAsync(key); yield return null;
-            var host = GameObject.Find("Leaderboard simulation (Editor only)"); Assert.That(host, Is.Not.Null); Assert.That(host.GetComponent<UIDocument>(), Is.Not.Null);
+            var host = GameObject.Find("Social simulation dock (Editor only)"); Assert.That(host, Is.Not.Null); Assert.That(host.GetComponent<UIDocument>(), Is.Not.Null);
             Assert.That(show.IsCompleted, Is.False);
             var busy = LeaderboardSdk.ShowAsync(key); while (!busy.IsCompleted) yield return null; Assert.That(busy.Result.Code, Is.EqualTo(LeaderboardCode.Busy));
             SimulationView.Finish(LeaderboardCode.Closed); for (var i = 0; i < 120 && !show.IsCompleted; i++) yield return null;

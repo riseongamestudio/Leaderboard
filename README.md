@@ -14,17 +14,21 @@ Dev Unity dùng `com.riseon.leaderboard` để submit điểm, đọc trang và 
 
 ## Yêu cầu
 
-| Phụ thuộc | Cách có | Dev dùng cho |
-|---|---|---|
-| Unity 6000.3; baseline kiểm 6000.3.19f1 | Unity Hub | Editor, Android, iOS |
-| Odin Inspector | Cài thủ công; `ODIN_INSPECTOR` cho target đang dùng | Gate mọi assembly RiseOn; settings |
-| Auth 1.0.0 | Tự cài theo package.json | Kết nối, danh tính và session native |
-| Bootstrapper 2.0.0 | Tự cài | `LeaderboardSdk.Boot` |
-| Debug 2.0.0 | Tự cài | Panel board/score trong công cụ dev |
-| Utils 5.0.0 | Tự cài | Settings, Undo, CodeRename |
-| Google Play Games 2.3.0 | Tự cài từ registry RiseOn | Android; bridge dùng Play Services Games v2 22.1.0 |
-| Apple GameKit 4.1.0 + Core 3.3.0, source release 27.0 | Dev iOS cài rõ ràng trên Mac từ artifact native đã build | Adapter Game Center và liên kết native |
-| Các Unity modules trong package.json | Tự cài | JNI, UI Toolkit, ảnh managed |
+| Phụ thuộc | Version | Dev lấy từ | Dev dùng cho |
+|---|---|---|---|
+| Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
+| Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
+| `com.riseon.auth` | 2.0.0 | Registry RiseOn; file: khi chờ bản cùng đợt | Session và AuthPlayer |
+| `com.riseon.bootstrapper` | 3.0.0 | Registry RiseOn; file: khi chờ bản cùng đợt | BootStep và thứ tự khởi động |
+| `com.riseon.debug` | 3.0.0 | Registry RiseOn; file: khi chờ bản cùng đợt | Menu kiểm cho dev |
+| `com.riseon.utils` | 5.1.1 | Registry RiseOn; file: khi chờ bản cùng đợt | Controls Editor và CodeRename |
+| `com.google.play.games` | 2.3.0 | Registry RiseOn; file: khi chờ bản cùng đợt | Play Games v2 trên Android |
+| `com.unity.modules.androidjni` | 1.0.0 | Module Unity | Module runtime của pack |
+| `com.unity.modules.uielements` | 1.0.0 | Module Unity | Module runtime của pack |
+| `com.unity.modules.unitywebrequesttexture` | 1.0.0 | Module Unity | Module runtime của pack |
+| `com.unity.modules.imageconversion` | 1.0.0 | Module Unity | Module runtime của pack |
+| `com.apple.unityplugin.gamekit` | 4.1.0 | Dev iOS cài thêm trên Mac | Xác thực và Game Center |
+| `com.apple.unityplugin.core` | 3.3.0 | Dev iOS cài thêm trên Mac | Native interop Apple |
 
 Dev Android dùng SDK/toolchain theo Unity và cấu hình Play Games của Auth. Dev iOS giữ đúng baseline Apple trên; Windows không kéo Apple SDK tự động vì native hooks của vendor không hỗ trợ host Windows.
 
@@ -63,9 +67,18 @@ Dev iOS build native Apple theo [hướng dẫn chính thức](https://github.co
 
 ## Tổng quan
 
+Dev dùng checkout này với API Leaderboard 2.0.0 đề xuất trong CHANGELOG [Unreleased]; dev trỏ `file:` tới cả ba pack social và Debug cùng đợt cho tới khi các dependency đó được served. Người phát hành giữ version package hiện tại cho tới bước release.
+
+Game đọc `LeaderboardResult<T>.Succeeded`, `Value`, `Error`; game đọc lỗi native bằng `Code`, `Operation`, `Platform`, `Message`, `VendorDomain`, `VendorCode`. Game dùng `LeaderboardResult` cho thao tác không trả dữ liệu; `default(LeaderboardResult)` là NotInitialized và không thành công.
+
+Dev mở các mô phỏng đồng thời trong Play Mode rồi chọn tab Auth, Friends hoặc Leaderboard trong một dock UI Toolkit. Tab đang chọn là vùng điều khiển duy nhất; dev bấm **Bring controls forward** để nâng dock lên order 32767. Dev chọn Overlay order trong settings pack để đặt order khi chọn lại tab; dock cuộn dọc khi cửa sổ hẹp. Dev bấm Hide simulation controls trong Auth/Friends hoặc Close simulated native UI trong Leaderboard để đóng vùng của pack đó.
+
+Game chạy startup qua `AuthSdk.Boot` rồi các BootStep phụ thuộc; gọi `AuthSdk.ConnectAsync` trước Boot trả NotStarted. Game build desktop/WebGL vẫn qua validator và nhận Unsupported từ API; Boot trả NotApplicable kèm lý do và mỗi pack ghi một lỗi lúc khởi tạo.
+
+
 Dev cấu hình **Project Settings > RiseOn > Leaderboard** hoặc menu **RiseOn/Leaderboard/Settings**. Catalog rỗng hợp lệ; Add không tạo ID console giả. Dev chọn hướng sort của console và từng field, bounds hữu hạn, đơn vị, mapping Android/iOS và Classic/Recurring. Dev đặt Best Score trên console iOS; pack không sửa console.
 
-Dev bấm **Apply** để sinh `Boards.g.cs`, input có fingerprint và runtime catalog. Game nhận `BoardKey<long>` cho một field hoặc key của score struct cụ thể cho hai field. Dev đổi key qua **Preview renames → Refactor usages → Apply**; GUID/định nghĩa/ID không đổi. Dev đọc [quy trình catalog](Editor/README.md) trước khi đổi định nghĩa hoặc xóa board.
+Dev bấm **Apply catalog and outputs** để sinh `Boards.g.cs`, input có fingerprint và runtime catalog. Game nhận `BoardKey<long>` cho một field hoặc key của score struct cụ thể cho hai field. Dev đổi key qua **Preview renames → Refactor usages → Apply catalog and outputs**; GUID/định nghĩa/ID không đổi. Dev đọc [quy trình catalog](Editor/README.md) trước khi đổi định nghĩa hoặc xóa board.
 
 Game dùng `AuthSdk` làm nguồn session duy nhất. `LocalOnly` vẫn cho leaderboard boot chuẩn bị adapter, nhưng mọi operation dịch vụ trả `NotAuthenticated`. Game không coi SDK còn cache đăng nhập là quyền dùng dịch vụ.
 
@@ -73,7 +86,7 @@ Game dùng `AuthSdk` làm nguồn session duy nhất. `LocalOnly` vẫn cho lead
 
 Dev đặt `AuthSdk.Boot` và `LeaderboardSdk.Boot` trong boot plan. Leaderboard khai `Requires(AuthSdk.Boot)`; game không cần gọi authenticate hoặc cài listener native thứ hai.
 
-Dev thêm board `Points`, Apply và chờ compile. Game dùng API có kiểu:
+Dev thêm board `Points`, bấm **Apply catalog and outputs** và chờ compile. Game dùng API có kiểu:
 
 ```csharp
 using RiseOn.Leaderboard;
@@ -107,7 +120,7 @@ Game dùng Daily/Weekly/AllTime theo semantics từng nền tảng. PGS dùng re
 
 Game đăng ký `ObserveInvalidated` để xóa rows/player/ảnh/cursor và dữ liệu dẫn xuất mình đang giữ. Pack chỉ giữ dữ liệu trong RAM; không có persistent leaderboard cache. Đổi account, query mới cùng board, quyền Friends hoặc hết hạn RAM làm cursor stale. Invalidation Friends hiện làm mới toàn bộ cursor để giải phóng các buffer native nhất quán. Game không persist cursor hoặc tự gia hạn dữ liệu khi refresh thất bại.
 
-Tester mở **Leaderboard / Platform boards** trong Debug để chọn board/scope/time/count, Top/Around/Next/Show và xem kết quả. Tester phải xác nhận account hiện tại trước mỗi submit test; panel không có reward/reset score. Tester dùng scenario trong settings khi ở Editor; label **Simulation** phân biệt dữ liệu mô phỏng với nền tảng thật.
+Tester mở **Leaderboard / Manage platform boards** trong Debug để chọn board/scope/time/count, Top/Around/Next/Show và xem kết quả. Tester phải xác nhận account hiện tại trước mỗi submit test; panel không có reward/reset score. Tester dùng scenario trong settings khi ở Editor; label **Simulation** phân biệt dữ liệu mô phỏng với nền tảng thật.
 
 Dev xử lý cảnh báo `ROLB001` khi gọi trực tiếp API leaderboard đã bọc. Dev có thể tắt cục bộ bằng `#pragma warning disable ROLB001`; analyzer không bao phủ reflection, Java/Swift tùy ý hoặc mọi data flow liên hàm.
 
@@ -117,7 +130,7 @@ Dev xử lý cảnh báo `ROLB001` khi gọi trực tiếp API leaderboard đã 
 |---|---|
 | [Runtime/Catalog](Runtime/Catalog/README.md) | Dev cần hiểu packing, version và dữ liệu row |
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Dev native kiểm lifecycle, bridge và giới hạn bằng chứng |
-| [Editor](Editor/README.md) | Dev thiết lập catalog, ID nguồn, Apply/Refactor/Revert |
+| [Editor](Editor/README.md) | Dev thiết lập catalog, ID nguồn, Apply catalog and outputs / Refactor usages / Discard edits and pending rename |
 | [Tests](Tests/README.md) | Người kiểm chạy EditMode, PlayMode, analyzer và artifact probes |
 | [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v1.0.0/Generator~/README.md) | Người bảo trì rebuild DLL analyzer có pin |
 

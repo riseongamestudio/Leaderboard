@@ -12,10 +12,10 @@ using UnityEditor.Build.Reporting;
 using UnityEngine;
 namespace RiseOn.Leaderboard.Editor {
     internal sealed class LeaderboardArtifacts : AssetPostprocessor, IPreprocessBuildWithReport {
-        internal const string SettingsPath = "Assets/Resources/RiseOnLeaderboardSettings.asset";
-        internal const string CatalogPath = "Assets/Resources/RiseOnLeaderboardCatalog.asset";
-        internal const string Output = "Assets/Generated/RiseOn/Leaderboard/Boards.g.cs";
-        internal const string Input = "Assets/Generated/RiseOn/Leaderboard/Catalog.leaderboard";
+        internal const string SettingsPath = "Assets/RiseOn/Leaderboard/Resources/RiseOnLeaderboardSettings.asset";
+        internal const string CatalogPath = "Assets/RiseOn/Leaderboard/Resources/RiseOnLeaderboardCatalog.asset";
+        internal const string Output = "Assets/RiseOn/Leaderboard/Generated/Boards.g.cs";
+        internal const string Input = "Assets/RiseOn/Leaderboard/Generated/Catalog.leaderboard";
         internal static event Action Changed;
         public int callbackOrder => 10;
         private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom) { Changed?.Invoke(); }
@@ -25,18 +25,22 @@ namespace RiseOn.Leaderboard.Editor {
         }
         internal static void Create() {
             if (LeaderboardSettings.Load() != null) return;
-            Directory.CreateDirectory("Assets/Resources"); AssetDatabase.Refresh();
+            Directory.CreateDirectory("Assets/RiseOn/Leaderboard/Resources"); AssetDatabase.Refresh();
             var settings = ScriptableObject.CreateInstance<LeaderboardSettings>();
             AssetDatabase.CreateAsset(settings, SettingsPath); Undo.RegisterCreatedObjectUndo(settings, "Create Leaderboard settings"); AssetDatabase.SaveAssetIfDirty(settings);
         }
         internal static List<SettingsIssue> Issues(BuildTarget target) {
             var issues = new List<SettingsIssue>(); var settings = LeaderboardSettings.Load();
+            var loadedSettings = settings;
+            if (loadedSettings != null && AssetDatabase.Contains(loadedSettings) && AssetDatabase.GetAssetPath(loadedSettings) != "Assets/RiseOn/Leaderboard/Resources/RiseOnLeaderboardSettings.asset")
+                issues.Add(SettingsIssue.Info("Move the settings asset in the Project window to Assets/RiseOn/Leaderboard/Resources, keeping its .meta. Opening settings never moves assets.", "Select settings asset", () => EditorGUIUtility.PingObject(loadedSettings)));
             if (settings == null) { issues.Add(SettingsIssue.Info("An empty leaderboard catalog is valid. Create settings to add boards.", "Create settings", Create)); return issues; }
+            if (target is not BuildTarget.Android and not BuildTarget.iOS) return issues;
             try {
                 Validate(settings); var resolved = Resolve(settings);
-                if (settings.fingerprint != Fingerprint(resolved) || !File.Exists(Output) || File.ReadAllText(Output, Encoding.UTF8) != Code(resolved) || !File.Exists(Input) || File.ReadAllText(Input) != JsonUtility.ToJson(resolved, true)) throw new InvalidOperationException("Catalog output is missing or stale. Review the draft and Apply.");
+                if (settings.fingerprint != Fingerprint(resolved) || !File.Exists(Output) || File.ReadAllText(Output, Encoding.UTF8) != Code(resolved) || !File.Exists(Input) || File.ReadAllText(Input) != JsonUtility.ToJson(resolved, true)) throw new InvalidOperationException("Catalog output is missing or stale. Review the draft and choose " + LeaderboardActions.ApplyCatalog + ".");
                 var catalog = AssetDatabase.LoadAssetAtPath<LeaderboardCatalog>(CatalogPath);
-                if (catalog == null || catalog.fingerprint != settings.fingerprint || JsonUtility.ToJson(new CatalogInput { boards = catalog.boards }) != JsonUtility.ToJson(resolved)) throw new InvalidOperationException("The runtime catalog is missing or stale. Apply the reviewed settings.");
+                if (catalog == null || catalog.fingerprint != settings.fingerprint || JsonUtility.ToJson(new CatalogInput { boards = catalog.boards }) != JsonUtility.ToJson(resolved)) throw new InvalidOperationException("The runtime catalog is missing or stale. Choose " + LeaderboardActions.ApplyCatalog + " for the reviewed settings.");
                 foreach (var board in resolved.boards) {
                     if (target is BuildTarget.Android && string.IsNullOrWhiteSpace(board.AndroidId)) throw new InvalidOperationException(board.symbol + ": Android ID is missing.");
                     if (target is BuildTarget.iOS && string.IsNullOrWhiteSpace(board.iosId)) throw new InvalidOperationException(board.symbol + ": iOS ID is missing.");
@@ -54,7 +58,7 @@ namespace RiseOn.Leaderboard.Editor {
                 if (!Identifier(board.scoreType, language) || !types.Add(board.scoreType)) throw new InvalidOperationException("Score type names must be valid and unique.");
                 var names = new HashSet<string>();
                 foreach (var field in board.fields) if (!Identifier(field.symbol, language) || !names.Add(field.symbol) || board.fields.Count is 2 && field.symbol == board.scoreType) throw new InvalidOperationException("Score field names must be valid, unique, and different from the score type.");
-                if (!string.IsNullOrEmpty(board.appliedDefinition) && board.appliedDefinition != board.DefinitionVersion) throw new InvalidOperationException(board.symbol + ": score definitions are immutable after Apply. Create a new board/resource for changed bounds, units, fields, type, or sort direction.");
+                if (!string.IsNullOrEmpty(board.appliedDefinition) && board.appliedDefinition != board.DefinitionVersion) throw new InvalidOperationException(board.symbol + ": score definitions are immutable after " + LeaderboardActions.ApplyCatalog + ". Create a new board/resource for changed bounds, units, fields, type, or sort direction.");
                 if (!string.IsNullOrEmpty(board.AndroidId) && !android.Add(board.AndroidId)) throw new InvalidOperationException("Android resource IDs must be unique.");
                 if (!string.IsNullOrEmpty(board.iosId) && !ios.Add(board.iosId)) throw new InvalidOperationException("iOS resource IDs must be unique.");
             }
@@ -105,11 +109,11 @@ namespace RiseOn.Leaderboard.Editor {
         }
         internal static void Apply(LeaderboardSettings settings) {
             Validate(settings);
-            if (settings.boards.Any(board => !string.IsNullOrEmpty(board.appliedSymbol) && board.symbol != board.appliedSymbol)) throw new InvalidOperationException("Preview renames, then Refactor usages before Apply.");
+            if (settings.boards.Any(board => !string.IsNullOrEmpty(board.appliedSymbol) && board.symbol != board.appliedSymbol)) throw new InvalidOperationException("Choose " + LeaderboardActions.PreviewRenames + ", then " + LeaderboardActions.RefactorUsages + " before " + LeaderboardActions.ApplyCatalog + ".");
             var resolved = Resolve(settings); var code = Code(resolved); var fingerprint = Fingerprint(resolved);
             // Build every output before any write. AssetDatabase batching prevents partial imports.
             var bytes = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes(code)).ToArray();
-            Directory.CreateDirectory(Path.GetDirectoryName(Output)); Directory.CreateDirectory("Assets/Resources");
+            Directory.CreateDirectory(Path.GetDirectoryName(Output)); Directory.CreateDirectory("Assets/RiseOn/Leaderboard/Resources");
             var snapshots = new[] { Output, Input }.ToDictionary(path => path, path => File.Exists(path) ? File.ReadAllBytes(path) : null);
             var beforeSettings = JsonUtility.ToJson(settings);
             var catalog = AssetDatabase.LoadAssetAtPath<LeaderboardCatalog>(CatalogPath);
@@ -119,7 +123,7 @@ namespace RiseOn.Leaderboard.Editor {
                 File.WriteAllBytes(Output, bytes); File.WriteAllText(Input, JsonUtility.ToJson(resolved, true), new UTF8Encoding(false));
                 if (catalog == null) { catalog = ScriptableObject.CreateInstance<LeaderboardCatalog>(); AssetDatabase.CreateAsset(catalog, CatalogPath); }
                 catalog.boards = resolved.boards; catalog.fingerprint = fingerprint; EditorUtility.SetDirty(catalog);
-                Undo.RecordObject(settings, "Apply Leaderboard catalog");
+                Undo.RecordObject(settings, LeaderboardActions.ApplyCatalog);
                 foreach (var board in settings.boards) {
                     board.appliedSymbol = board.symbol; board.appliedDefinition = board.DefinitionVersion; board.resolvedAndroidId = resolved.boards.Single(row => row.guid == board.guid).resolvedAndroidId;
                     var binding = settings.applied.SingleOrDefault(row => row.guid == board.guid);
@@ -127,9 +131,9 @@ namespace RiseOn.Leaderboard.Editor {
                     if (!string.IsNullOrEmpty(board.AndroidId) && !binding.androidIds.Contains(board.AndroidId)) binding.androidIds.Add(board.AndroidId);
                     if (!string.IsNullOrEmpty(board.iosId) && !binding.iosIds.Contains(board.iosId)) binding.iosIds.Add(board.iosId);
                 }
-                settings.fingerprint = fingerprint; EditorUtility.SetDirty(settings);
+                settings.fingerprint = fingerprint; settings.appliedDraft = JsonUtility.ToJson(new CatalogInput { boards = settings.boards }); EditorUtility.SetDirty(settings);
                 AssetDatabase.SaveAssetIfDirty(catalog); AssetDatabase.SaveAssetIfDirty(settings);
-                LeaderboardRename.Accept();
+                LeaderboardRename.Accept(); Undo.SetCurrentGroupName(LeaderboardActions.ApplyCatalog);
             } catch (Exception error) {
                 var failures = new List<string>();
                 foreach (var snapshot in snapshots) {
@@ -141,11 +145,11 @@ namespace RiseOn.Leaderboard.Editor {
                     if (beforeCatalog == null) { if (catalog != null) AssetDatabase.DeleteAsset(CatalogPath); }
                     else { JsonUtility.FromJsonOverwrite(beforeCatalog, catalog); EditorUtility.SetDirty(catalog); AssetDatabase.SaveAssetIfDirty(catalog); }
                 } catch (Exception restore) { failures.Add("Catalog/settings: " + restore.Message); }
-                throw new IOException(failures.Count is 0 ? "Apply failed; original outputs were restored." : "Apply failed. These outputs could not be restored:\n" + string.Join("\n", failures), error);
+                throw new IOException(failures.Count is 0 ? LeaderboardActions.ApplyCatalog + " failed; original outputs were restored." : LeaderboardActions.ApplyCatalog + " failed. These outputs could not be restored:\n" + string.Join("\n", failures), error);
             } finally { AssetDatabase.StopAssetEditing(); AssetDatabase.Refresh(); }
         }
         internal static string Code(CatalogInput input) {
-            var text = new StringBuilder("// Generated by RiseOn Leaderboard Apply.\nnamespace RiseOn.Leaderboard.Generated {\n");
+            var text = new StringBuilder(LeaderboardActions.GeneratedHeader + "\n#if ODIN_INSPECTOR\nnamespace RiseOn.Leaderboard.Generated {\n");
             foreach (var board in input.boards.Where(board => board.fields.Count is 2)) {
                 text.Append("    public readonly struct ").Append(board.scoreType).Append(" {\n");
                 foreach (var field in board.fields) text.Append("        public long ").Append(field.symbol).Append(" { get; }\n");
@@ -158,7 +162,7 @@ namespace RiseOn.Leaderboard.Editor {
                 var decode = board.fields.Count is 1 ? "values[0]" : "new " + type + "(values[0], values[1])";
                 text.Append("        public static readonly global::RiseOn.Leaderboard.BoardKey<").Append(type).Append("> ").Append(board.symbol).Append(" = global::RiseOn.Leaderboard.BoardKey<").Append(type).Append(">.FromCatalog(\"").Append(board.guid).Append("\", \"").Append(board.DefinitionVersion).Append("\", value => new long[] { ").Append(encode).Append(" }, values => ").Append(decode).Append(");\n");
             }
-            return text.Append("    }\n}").ToString().Replace("\n", "\r\n");
+            return text.Append("    }\n}\n#endif").ToString().Replace("\n", "\r\n");
         }
         internal static void ExportAndroid(LeaderboardSettings settings) {
             Validate(settings);
@@ -167,7 +171,7 @@ namespace RiseOn.Leaderboard.Editor {
             foreach (var board in settings.boards.Where(row => string.IsNullOrEmpty(row.androidSourceGuid) && !string.IsNullOrEmpty(row.androidId)).OrderBy(row => row.guid, StringComparer.Ordinal))
                 text.Append("    public const string ").Append(board.symbol).Append(" = \"").Append(board.androidId.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "\\r").Replace("\n", "\\n").Replace("\t", "\\t").Replace("\0", "\\0").Replace("\u2028", "\\u2028").Replace("\u2029", "\\u2029")).Append("\";\n");
             var bytes = new UTF8Encoding(true).GetPreamble().Concat(Encoding.UTF8.GetBytes(text.Append('}').ToString().Replace("\n", "\r\n"))).ToArray();
-            const string path = "Assets/Generated/RiseOn/Leaderboard/RiseOnLeaderboardIds.cs";
+            const string path = "Assets/RiseOn/Leaderboard/Generated/RiseOnLeaderboardIds.cs";
             Directory.CreateDirectory(Path.GetDirectoryName(path)); File.WriteAllBytes(path + ".tmp", bytes);
             try { if (File.Exists(path)) File.Replace(path + ".tmp", path, null); else File.Move(path + ".tmp", path); }
             finally { if (File.Exists(path + ".tmp")) File.Delete(path + ".tmp"); }

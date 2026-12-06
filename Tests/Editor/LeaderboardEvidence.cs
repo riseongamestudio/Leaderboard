@@ -39,7 +39,7 @@ namespace RiseOn.Leaderboard.Tests {
                 if (target is BuildTarget.Android) {
                     var vendor = AppDomain.CurrentDomain.GetAssemblies().Single(assembly => assembly.GetName().Name is "Google.Play.Games").GetType("GooglePlayGames.PlayGamesSettings");
                     var instance = vendor.GetMethod("LoadInstance").Invoke(null, null);
-                    if (instance == null) { Directory.CreateDirectory("Assets/Resources"); instance = ScriptableObject.CreateInstance(vendor); AssetDatabase.CreateAsset((UnityEngine.Object)instance, "Assets/Resources/PlayGamesSettings.asset"); }
+                    if (instance == null) { Directory.CreateDirectory("Assets/RiseOn/Leaderboard/Resources"); instance = ScriptableObject.CreateInstance(vendor); AssetDatabase.CreateAsset((UnityEngine.Object)instance, "Assets/RiseOn/Leaderboard/Resources/PlayGamesSettings.asset"); }
                     vendor.GetProperty("AppId").SetValue(instance, "1"); EditorUtility.SetDirty((UnityEngine.Object)instance); AssetDatabase.SaveAssetIfDirty((UnityEngine.Object)instance);
                     var folder = "Assets/Plugins/Android/GooglePlayGamesManifest.androidlib"; Directory.CreateDirectory(folder);
                     File.WriteAllText(folder + "/AndroidManifest.xml", "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"com.google.example.games.mainlibproj\"><application><meta-data android:name=\"com.google.android.gms.games.APP_ID\" android:value=\"1\"/><meta-data android:name=\"com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION\" android:value=\"true\"/></application></manifest>");

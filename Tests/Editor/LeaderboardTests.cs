@@ -43,6 +43,32 @@ namespace RiseOn.Leaderboard.Tests {
             adapterType.GetMethod("Complete", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(authPlatform, new[] { Enum.Parse(scenarioType, "Success") });
             Assert.That(task.IsCompleted, Is.True); Assert.That(AuthSdk.State.Status, Is.EqualTo(AuthStatus.SignedIn));
         }
+        [Test] public void FailedSettingsActionReportsErrorAndClearsItOnEditOrRetry() {
+            var provider = new LeaderboardSettingsProvider();
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("InvalidOperationException: Catalog action failed"));
+            provider.Run(() => throw new InvalidOperationException("Catalog action failed"));
+            Assert.That(provider.Error, Is.EqualTo("Catalog action failed")); Assert.That(provider.Message, Is.Null);
+            provider.Changed(); Assert.That(provider.Error, Is.Null); Assert.That(provider.Message, Is.Null);
+            LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("InvalidOperationException: Retry needed"));
+            provider.Run(() => throw new InvalidOperationException("Retry needed"));
+            provider.Run(() => {}); Assert.That(provider.Error, Is.Null); Assert.That(provider.Message, Is.Null);
+        }
+        [Test] public async Task MissingKeyExplainsTheExactCatalogActionAndSettingsPage() {
+            var missing = BoardKey<long>.FromCatalog(Guid.NewGuid().ToString("N"), board.DefinitionVersion, value => new[] { value }, values => values[0]);
+            var result = await LeaderboardSdk.SubmitAsync(missing, 1);
+            Assert.That(result.Code, Is.EqualTo(LeaderboardCode.Configuration));
+            Assert.That(result.Error.Message, Does.Contain("Apply catalog and outputs in Project Settings > RiseOn > Leaderboard"));
+        }
+        [Test] public async Task EveryMissingCatalogOperationNamesTheSameRecoveryAction([Values("Submit", "LoadTop", "LoadAroundMe", "Show")] string operation, [Values("Missing", "Stale", "Null")] string kind) {
+            var missing = kind is "Null" ? null : BoardKey<long>.FromCatalog(kind is "Stale" ? board.guid : Guid.NewGuid().ToString("N"), kind is "Stale" ? "stale-definition" : board.DefinitionVersion, value => new[] { value }, values => values[0]);
+            var error = operation switch {
+                "Submit" => (await LeaderboardSdk.SubmitAsync(missing, 1)).Error,
+                "LoadTop" => (await LeaderboardSdk.LoadTopAsync(missing, 1)).Error,
+                "LoadAroundMe" => (await LeaderboardSdk.LoadAroundMeAsync(missing, 1)).Error,
+                _ => (await LeaderboardSdk.ShowAsync(missing)).Error
+            };
+            Assert.That(error.Message, Does.EndWith(LeaderboardActions.ApplyInstruction));
+        }
         [TestCase(ScoreDirection.Higher, ScoreDirection.Higher)]
         [TestCase(ScoreDirection.Higher, ScoreDirection.Lower)]
         [TestCase(ScoreDirection.Lower, ScoreDirection.Higher)]
@@ -150,6 +176,13 @@ namespace RiseOn.Leaderboard.Tests {
             simulation.scenario = LeaderboardScenario.InvalidEncoding; var row = (await LeaderboardSdk.LoadTopAsync(key, 1)).Value.Entries[0];
             Assert.That(row.RawScore, Is.EqualTo(-1)); Assert.Throws<InvalidOperationException>(() => { var ignored = row.Score; });
         }
+        [Test] public async Task BootBeforeAuthFailsWithoutCreatingAnAdapter() {
+            LeaderboardSdk.Shutdown(); AuthMethod("Shutdown").Invoke(null, null);
+            var result = await LeaderboardSdk.Boot.ExecuteAsync(null, CancellationToken.None);
+            Assert.That(result.Outcome, Is.EqualTo(RiseOn.Bootstrapper.BootOutcome.Failed));
+            Assert.That(result.Failure.Message, Does.Contain("Run AuthSdk.Boot"));
+            Assert.That(LeaderboardSdk.IsInitialized, Is.False);
+        }
         [Test] public async Task NotInitializedDoesNotInitialize() { LeaderboardSdk.Shutdown(); Assert.That((await LeaderboardSdk.LoadTopAsync(key, 1)).Code, Is.EqualTo(LeaderboardCode.NotInitialized)); Assert.That(LeaderboardSdk.IsInitialized, Is.False); }
         [Test] public async Task AuthLossBlocksAllOperationsAndInvalidatesCursor() {
             var page = await LeaderboardSdk.LoadTopAsync(key, 1);
@@ -202,23 +235,42 @@ namespace RiseOn.Leaderboard.Tests {
         private sealed class ControlledPlatform : ILeaderboardPlatform {
             internal int loads;
             internal readonly List<object> released = new();
-            internal readonly TaskCompletionSource<Result<NativePage>> first = new();
-            public Task<Result<NativePage>> Load(BoardDefinition definition, BoardQuery query, object continuation, string occurrence) {
+            internal readonly TaskCompletionSource<LeaderboardResult<NativePage>> first = new();
+            public Task<LeaderboardResult<NativePage>> Load(BoardDefinition definition, BoardQuery query, object continuation, string occurrence) {
                 loads++;
-                return loads is 1 ? first.Task : Task.FromResult(new Result<NativePage>(new(LeaderboardCode.Success, "Load", AuthPlatform.Android), new NativePage { rows = new[] { new NativeRow { score = 2, rank = 1 } } }));
+                return loads is 1 ? first.Task : Task.FromResult(new LeaderboardResult<NativePage>(new(LeaderboardCode.Success, "Load", AuthPlatform.Android), new NativePage { rows = new[] { new NativeRow { score = 2, rank = 1 } } }));
             }
-            public Task<Result> Submit(BoardDefinition definition, long score, int? metadata) { return Task.FromResult(new Result(LeaderboardCode.Success, "Submit", AuthPlatform.Android)); }
-            public Task<Result> Show(BoardDefinition definition, BoardQuery query) { return Task.FromResult(new Result(LeaderboardCode.Closed, "Show", AuthPlatform.Android)); }
-            public Task<Result> RequestFriendsAccess() { return Task.FromResult(new Result(LeaderboardCode.Granted, "Consent", AuthPlatform.Android)); }
+            public Task<LeaderboardResult> Submit(BoardDefinition definition, long score, int? metadata) { return Task.FromResult(new LeaderboardResult(LeaderboardCode.Success, "Submit", AuthPlatform.Android)); }
+            public Task<LeaderboardResult> Show(BoardDefinition definition, BoardQuery query) { return Task.FromResult(new LeaderboardResult(LeaderboardCode.Closed, "Show", AuthPlatform.Android)); }
+            public Task<LeaderboardResult> RequestFriendsAccess() { return Task.FromResult(new LeaderboardResult(LeaderboardCode.Granted, "Consent", AuthPlatform.Android)); }
             public void Release(object value) { released.Add(value); }
             public void Invalidate() { }
             public void Dispose() { }
+        }
+        [Test] public void DiscardRestoresDeletedRowsAndMappingsWhileKeepingBootSettings() {
+            var settings = ScriptableObject.CreateInstance<LeaderboardSettings>();
+            try {
+                var kept = new BoardDefinition { symbol = "Kept", androidSourceGuid = "source-guid", androidSourceSymbol = "Vendor.Points", iosId = "original" };
+                var removed = new BoardDefinition { symbol = "Removed" };
+                settings.boards.AddRange(new[] { kept, removed });
+                settings.appliedDraft = JsonUtility.ToJson(new LeaderboardArtifacts.CatalogInput { boards = settings.boards });
+                var boot = settings.boot;
+                kept.iosId = "changed"; kept.androidSourceGuid = null;
+                settings.boards.Remove(removed); settings.boards.Add(new BoardDefinition { symbol = "Added" });
+                LeaderboardSettingsProvider.Revert(settings);
+                Assert.That(settings.boards.Select(row => row.symbol), Is.EqualTo(new[] { "Kept", "Removed" }));
+                Assert.That(settings.boards[0], Is.SameAs(kept));
+                Assert.That(kept.iosId, Is.EqualTo("original")); Assert.That(kept.androidSourceGuid, Is.EqualTo("source-guid"));
+                Assert.That(kept.androidSourceSymbol, Is.EqualTo("Vendor.Points")); Assert.That(settings.boot, Is.SameAs(boot));
+                Assert.That(LeaderboardSettingsProvider.HasUnapplied(settings), Is.False);
+            } finally { UnityEngine.Object.DestroyImmediate(settings); }
         }
         [Test] public void GeneratorStableAcrossReorderAndRejectsDefinitionMutation() {
             var settings = ScriptableObject.CreateInstance<LeaderboardSettings>();
             try {
                 var second = new BoardDefinition { symbol = "Second", scoreType = "SecondScore" }; settings.boards.AddRange(new[] { board, second });
-                var code = LeaderboardArtifacts.Code(LeaderboardArtifacts.Resolve(settings)); settings.boards.Reverse(); Assert.That(LeaderboardArtifacts.Code(LeaderboardArtifacts.Resolve(settings)), Is.EqualTo(code));
+                var code = LeaderboardArtifacts.Code(LeaderboardArtifacts.Resolve(settings));
+                Assert.That(code, Does.StartWith(LeaderboardActions.GeneratedHeader + "\r\n")); settings.boards.Reverse(); Assert.That(LeaderboardArtifacts.Code(LeaderboardArtifacts.Resolve(settings)), Is.EqualTo(code));
                 board.appliedDefinition = board.DefinitionVersion; board.symbol = "Renamed"; Assert.DoesNotThrow(() => LeaderboardArtifacts.Validate(settings)); board.fields[0].max++; Assert.Throws<InvalidOperationException>(() => LeaderboardArtifacts.Validate(settings));
             } finally { UnityEngine.Object.DestroyImmediate(settings); }
         }

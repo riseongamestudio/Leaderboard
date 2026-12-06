@@ -8,11 +8,11 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace RiseOn.Leaderboard {
     internal static partial class LeaderboardCommands {
-        [DebugElement("Leaderboard / Platform boards")]
+        [DebugElement("Manage platform boards")]
         private static VisualElement DebugBoards() {
             var root = new VisualElement(); var state = new Label(); root.Add(state);
             var definitions = Resources.Load<LeaderboardCatalog>("RiseOnLeaderboardCatalog");
-            if (definitions == null || definitions.boards.Count is 0) { state.text = "No applied boards. Open Project Settings > RiseOn > Leaderboard."; return root; }
+            if (definitions == null || definitions.boards.Count is 0) { state.text = LeaderboardActions.MissingBoards; return root; }
             var boards = new DropdownField("Board", definitions.boards.Select(board => board.symbol).ToList(), 0); root.Add(boards);
             var scope = new EnumField("Scope", BoardScope.Global); root.Add(scope);
             var time = new EnumField("Time span", BoardTimeSpan.AllTime); root.Add(time);
@@ -30,7 +30,7 @@ namespace RiseOn.Leaderboard {
                 confirm.value = false; next = null; state.text = $"{AuthSdk.State.Platform} · {AuthSdk.State.Status} · generation {AuthSdk.State.Generation} · initialized {IsInitialized}";
             }
             BoardKey<long[]> Key() { var definition = definitions.boards[boards.index]; return BoardKey<long[]>.FromCatalog(definition.guid, definition.DefinitionVersion, values => values, values => values); }
-            void Page(Result<BoardPage<long[]>> result) {
+            void Page(LeaderboardResult<BoardPage<long[]>> result) {
                 output.text = result.Status.ToString(); next = result.Value?.Next;
                 if (result.Value != null) foreach (var row in result.Value.Entries) output.text += $"\nRank {row.Rank?.ToString() ?? "unknown"} · raw {row.RawScore} · metadata {row.Metadata?.ToString() ?? "none"} · {row.Flags}";
             }

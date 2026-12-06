@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using RiseOn.Auth;
+using RiseOn.Auth.Editor;
 using RiseOn.Utils.Editor;
 using UnityEditor;
 using UnityEngine;
@@ -12,7 +13,7 @@ namespace RiseOn.Leaderboard.Editor {
     [FilePath("Library/RiseOn/LeaderboardSimulation/Settings.asset", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class LeaderboardFixture : ScriptableSingleton<LeaderboardFixture> {
         [SerializeField] internal LeaderboardScenario scenario;
-        [SerializeField] internal int sortingOrder = 30010;
+        [SerializeField] internal int sortingOrder = 30020;
         internal void Store() { Save(true); }
     }
     [InitializeOnLoad] internal static class LeaderboardSimulation {
@@ -42,30 +43,30 @@ namespace RiseOn.Leaderboard.Editor {
     }
     internal sealed class SimulationPlatform : ILeaderboardPlatform {
         private readonly Dictionary<string, (long score, int? metadata)> submitted = new();
-        private readonly List<TaskCompletionSource<Result<NativePage>>> waiting = new();
-        private readonly List<TaskCompletionSource<Result>> submitting = new();
+        private readonly List<TaskCompletionSource<LeaderboardResult<NativePage>>> waiting = new();
+        private readonly List<TaskCompletionSource<LeaderboardResult>> submitting = new();
         private bool friendsGranted;
         private bool friendsRevoked;
         internal LeaderboardScenario? scenario;
         internal int PendingCount => waiting.Count;
         internal int PendingSubmitCount => submitting.Count;
         private LeaderboardScenario Scenario => scenario ?? LeaderboardFixture.instance.scenario;
-        public Task<Result> Submit(BoardDefinition board, long score, int? metadata) {
-            if (Scenario is LeaderboardScenario.Pending) { var pending = new TaskCompletionSource<Result>(); submitting.Add(pending); return pending.Task; }
-            if (Scenario is LeaderboardScenario.UnknownSubmit) return Task.FromResult(Result.Fail(LeaderboardCode.UnknownOutcome, "Submit", "Simulation: missing native ACK."));
-            if (Scenario is LeaderboardScenario.Quota) return Task.FromResult(Result.Fail(LeaderboardCode.Unavailable, "Submit", "Simulation: quota.", "Simulation", "QuotaExceeded"));
+        public Task<LeaderboardResult> Submit(BoardDefinition board, long score, int? metadata) {
+            if (Scenario is LeaderboardScenario.Pending) { var pending = new TaskCompletionSource<LeaderboardResult>(); submitting.Add(pending); return pending.Task; }
+            if (Scenario is LeaderboardScenario.UnknownSubmit) return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.UnknownOutcome, "Submit", "Simulation: missing native ACK."));
+            if (Scenario is LeaderboardScenario.Quota) return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.Unavailable, "Submit", "Simulation: quota.", "Simulation", "QuotaExceeded"));
             if (!submitted.TryGetValue(board.guid, out var best) || (board.direction is ScoreDirection.Higher ? score > best.score : score < best.score)) submitted[board.guid] = (score, metadata);
-            return Task.FromResult(new Result(LeaderboardCode.Success, "Submit", AuthSdk.State.Platform));
+            return Task.FromResult(new LeaderboardResult(LeaderboardCode.Success, "Submit", AuthSdk.State.Platform));
         }
-        public Task<Result<NativePage>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence) {
+        public Task<LeaderboardResult<NativePage>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence) {
             if (query.scope is BoardScope.Friends && !friendsGranted) {
                 var code = Scenario switch { LeaderboardScenario.Denied => LeaderboardCode.Denied, LeaderboardScenario.Restricted => LeaderboardCode.Restricted, LeaderboardScenario.ConsentRequired => LeaderboardCode.ConsentRequired, _ => friendsRevoked ? LeaderboardCode.ConsentRequired : LeaderboardCode.Success };
-                if (code is not LeaderboardCode.Success) return Task.FromResult(new Result<NativePage>(Result.Fail(code, "Load")));
+                if (code is not LeaderboardCode.Success) return Task.FromResult(new LeaderboardResult<NativePage>(LeaderboardResult.Fail(code, "Load")));
             }
-            if (Scenario is LeaderboardScenario.Pending) { var pending = new TaskCompletionSource<Result<NativePage>>(); waiting.Add(pending); return pending.Task; }
-            if (Scenario is LeaderboardScenario.Quota) return Task.FromResult(new Result<NativePage>(Result.Fail(LeaderboardCode.Unavailable, "Load", "Simulation: quota.", "Simulation", "QuotaExceeded")));
+            if (Scenario is LeaderboardScenario.Pending) { var pending = new TaskCompletionSource<LeaderboardResult<NativePage>>(); waiting.Add(pending); return pending.Task; }
+            if (Scenario is LeaderboardScenario.Quota) return Task.FromResult(new LeaderboardResult<NativePage>(LeaderboardResult.Fail(LeaderboardCode.Unavailable, "Load", "Simulation: quota.", "Simulation", "QuotaExceeded")));
             var identity = Scenario is LeaderboardScenario.OccurrenceChanged ? "occurrence-2" : "occurrence-1";
-            if (occurrence != null && board.iosType is IOSBoardType.Recurring && identity != occurrence) return Task.FromResult(new Result<NativePage>(Result.Fail(LeaderboardCode.StaleCursor, "Load")));
+            if (occurrence != null && board.iosType is IOSBoardType.Recurring && identity != occurrence) return Task.FromResult(new LeaderboardResult<NativePage>(LeaderboardResult.Fail(LeaderboardCode.StaleCursor, "Load")));
             var offset = continuation is int next ? next : 0;
             if (Scenario is LeaderboardScenario.MovingRows && offset > 0) offset--;
             var count = query.count + (Scenario is LeaderboardScenario.OversizedPage ? 2 : 0);
@@ -86,18 +87,18 @@ namespace RiseOn.Leaderboard.Editor {
                 own = new NativeRow { player = AuthSdk.State.Self, rank = 2, score = value.Item1, metadata = value.Item2 };
             }
             var end = Math.Min(total, offset + count);
-            return Task.FromResult(new Result<NativePage>(new(LeaderboardCode.Success, "Load", AuthSdk.State.Platform), new NativePage { rows = rows.ToArray(), own = own, next = end < total ? end : null, occurrence = identity, source = "Simulation", stale = false }));
+            return Task.FromResult(new LeaderboardResult<NativePage>(new(LeaderboardCode.Success, "Load", AuthSdk.State.Platform), new NativePage { rows = rows.ToArray(), own = own, next = end < total ? end : null, occurrence = identity, source = "Simulation", stale = false }));
         }
-        public Task<Result> Show(BoardDefinition board, BoardQuery query) { return SimulationView.Show(board.symbol, query); }
-        public Task<Result> RequestFriendsAccess() {
-            if (AuthSdk.State.Platform is AuthPlatform.IOS) return Task.FromResult(Result.Fail(LeaderboardCode.Unsupported, "RequestFriendsAccess"));
+        public Task<LeaderboardResult> Show(BoardDefinition board, BoardQuery query) { return SimulationView.Show(board.symbol, query); }
+        public Task<LeaderboardResult> RequestFriendsAccess() {
+            if (AuthSdk.State.Platform is AuthPlatform.IOS) return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.Unsupported, "RequestFriendsAccess"));
             return Request();
-            async Task<Result> Request() { var result = await SimulationView.Show("Friends access", new(1, BoardScope.Friends, BoardTimeSpan.AllTime), true); friendsGranted = result.Code is LeaderboardCode.Granted; if (friendsGranted) friendsRevoked = false; return result; }
+            async Task<LeaderboardResult> Request() { var result = await SimulationView.Show("Friends access", new(1, BoardScope.Friends, BoardTimeSpan.AllTime), true); friendsGranted = result.Code is LeaderboardCode.Granted; if (friendsGranted) friendsRevoked = false; return result; }
         }
         internal void Revoke() { friendsGranted = false; friendsRevoked = true; LeaderboardSdk.Invalidate(true); }
         internal void Reset() { submitted.Clear(); friendsGranted = false; friendsRevoked = false; LeaderboardSdk.Invalidate(); }
         internal void CompletePending() {
-            foreach (var completion in waiting.ToArray()) completion.TrySetResult(new(Result.Fail(LeaderboardCode.Canceled, "Load"))); waiting.Clear();
+            foreach (var completion in waiting.ToArray()) completion.TrySetResult(new(LeaderboardResult.Fail(LeaderboardCode.Canceled, "Load"))); waiting.Clear();
             foreach (var completion in submitting.ToArray()) completion.TrySetResult(new(LeaderboardCode.Success, "Submit", AuthSdk.State.Platform)); submitting.Clear();
         }
         public void Release(object continuation) { }
@@ -105,22 +106,15 @@ namespace RiseOn.Leaderboard.Editor {
         public void Dispose() { CompletePending(); SimulationView.Close(); }
     }
     internal static class SimulationView {
-        private static GameObject host;
-        private static PanelSettings panel;
-        private static TaskCompletionSource<Result> completion;
+        private static SocialSimulationDock dock;
+        private static TaskCompletionSource<LeaderboardResult> completion;
         private static double last;
         private static float opacity;
         private static bool closing;
-        internal static Task<Result> Show(string title, BoardQuery query, bool consent = false) {
-            if (host != null) return Task.FromResult(Result.Fail(LeaderboardCode.Busy, "Show"));
-            completion = new(); host = new GameObject("Leaderboard simulation (Editor only)"); UnityEngine.Object.DontDestroyOnLoad(host);
-            panel = ScriptableObject.CreateInstance<PanelSettings>(); panel.sortingOrder = LeaderboardFixture.instance.sortingOrder;
-            panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Packages/com.riseon.leaderboard/Editor/Simulation/LeaderboardSimulation.tss");
-            var doc = host.AddComponent<UIDocument>(); doc.panelSettings = panel;
-            var root = doc.rootVisualElement; root.style.position = Position.Absolute; root.style.left = 12; root.style.top = 180; root.style.width = 300;
-            root.style.paddingLeft = root.style.paddingRight = root.style.paddingTop = root.style.paddingBottom = 12;
-            root.style.backgroundColor = EditorGUIUtility.isProSkin ? new Color(.14f,.14f,.14f,.98f) : new Color(.9f,.9f,.9f,.98f);
-            root.style.color = EditorGUIUtility.isProSkin ? Color.white : Color.black; root.style.opacity = 0;
+        internal static Task<LeaderboardResult> Show(string title, BoardQuery query, bool consent = false) {
+            if (dock != null) { dock.Activate(); return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.Busy, "Show")); }
+            completion = new(); dock = SocialSimulationDock.Open("Leaderboard", LeaderboardFixture.instance.sortingOrder);
+            var root = dock.Root; root.style.opacity = 0;
             root.Add(new Label("LEADERBOARD SIMULATION · Editor only")); root.Add(new Label(title + " · " + query.scope + " · " + query.timeSpan));
             if (consent) { root.Add(new Button(() => Finish(LeaderboardCode.Granted)) { text = "Grant Friends access" }); root.Add(new Button(() => Finish(LeaderboardCode.Denied)) { text = "Deny Friends access" }); }
             else root.Add(new Button(() => Finish(LeaderboardCode.Closed)) { text = "Close simulated native UI" });
@@ -129,14 +123,14 @@ namespace RiseOn.Leaderboard.Editor {
         }
         internal static void Finish(LeaderboardCode code) { completion?.TrySetResult(new(code, "Show", AuthSdk.State.Platform)); completion = null; closing = true; }
         private static void Update() {
-            if (host == null) { Close(); return; }
+            if (dock == null || !dock.IsAlive) { Close(); return; }
             var now = EditorApplication.timeSinceStartup; opacity = Mathf.MoveTowards(opacity, closing ? 0 : 1, (float)(now - last) * 5); last = now;
-            host.GetComponent<UIDocument>().rootVisualElement.style.opacity = opacity;
+            dock.Root.style.opacity = opacity;
             if (closing && opacity <= 0) Close();
         }
         internal static void Close() {
-            completion?.TrySetResult(Result.Fail(LeaderboardCode.Canceled, "Show")); completion = null; EditorApplication.update -= Update;
-            if (host != null) UnityEngine.Object.DestroyImmediate(host); if (panel != null) UnityEngine.Object.DestroyImmediate(panel); host = null; panel = null;
+            completion?.TrySetResult(LeaderboardResult.Fail(LeaderboardCode.Canceled, "Show")); completion = null; EditorApplication.update -= Update;
+            dock?.Dispose(); dock = null;
         }
     }
 }

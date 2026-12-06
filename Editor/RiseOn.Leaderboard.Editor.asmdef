@@ -5,7 +5,8 @@
     "RiseOn.Leaderboard",
     "RiseOn.Auth",
     "RiseOn.Bootstrapper",
-    "RiseOn.Utils.Editor"
+    "RiseOn.Utils.Editor",
+    "RiseOn.Auth.Editor"
   ],
   "includePlatforms": [
     "Editor"

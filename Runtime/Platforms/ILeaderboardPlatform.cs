@@ -24,18 +24,18 @@ namespace RiseOn.Leaderboard {
         internal bool? stale;
     }
     internal interface ILeaderboardPlatform : IDisposable {
-        Task<Result> Submit(BoardDefinition board, long score, int? metadata);
-        Task<Result<NativePage>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence);
-        Task<Result> Show(BoardDefinition board, BoardQuery query);
-        Task<Result> RequestFriendsAccess();
+        Task<LeaderboardResult> Submit(BoardDefinition board, long score, int? metadata);
+        Task<LeaderboardResult<NativePage>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence);
+        Task<LeaderboardResult> Show(BoardDefinition board, BoardQuery query);
+        Task<LeaderboardResult> RequestFriendsAccess();
         void Release(object continuation);
         void Invalidate();
     }
     internal sealed class UnsupportedPlatform : ILeaderboardPlatform {
-        public Task<Result> Submit(BoardDefinition board, long score, int? metadata) { return Task.FromResult(Result.Fail(LeaderboardCode.Unsupported, "Submit")); }
-        public Task<Result<NativePage>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence) { return Task.FromResult(new Result<NativePage>(Result.Fail(LeaderboardCode.Unsupported, "Load"))); }
-        public Task<Result> Show(BoardDefinition board, BoardQuery query) { return Task.FromResult(Result.Fail(LeaderboardCode.Unsupported, "Show")); }
-        public Task<Result> RequestFriendsAccess() { return Task.FromResult(Result.Fail(LeaderboardCode.Unsupported, "RequestFriendsAccess")); }
+        public Task<LeaderboardResult> Submit(BoardDefinition board, long score, int? metadata) { return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.Unsupported, "Submit")); }
+        public Task<LeaderboardResult<NativePage>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence) { return Task.FromResult(new LeaderboardResult<NativePage>(LeaderboardResult.Fail(LeaderboardCode.Unsupported, "Load"))); }
+        public Task<LeaderboardResult> Show(BoardDefinition board, BoardQuery query) { return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.Unsupported, "Show")); }
+        public Task<LeaderboardResult> RequestFriendsAccess() { return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.Unsupported, "RequestFriendsAccess")); }
         public void Release(object continuation) { }
         public void Invalidate() { }
         public void Dispose() { }

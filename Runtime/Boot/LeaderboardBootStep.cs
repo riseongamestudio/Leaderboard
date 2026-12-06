@@ -14,7 +14,7 @@ namespace RiseOn.Leaderboard {
         public override void Declare(BootDeclaration declaration) { declaration.Requires(AuthSdk.Boot); declaration.Stages<LeaderboardStage>(); }
         public override Task<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             if (token.IsCancellationRequested) return Task.FromResult(BootResult.Canceled("Leaderboard boot canceled"));
-            try { context?.Begin(LeaderboardStage.Prepare); context?.Indeterminate(); LeaderboardSdk.Initialize(); return Task.FromResult(BootResult.Succeeded("Leaderboard adapter ready")); }
+            try { context?.Begin(LeaderboardStage.Prepare); context?.Indeterminate(); LeaderboardSdk.Initialize(); if (AuthSdk.State.Platform is AuthPlatform.Unsupported) return Task.FromResult(BootResult.NotApplicable("Leaderboard supports Android and iOS only", postcondition: true)); return Task.FromResult(BootResult.Succeeded("Leaderboard adapter ready")); }
             catch (Exception error) { return Task.FromResult(BootResult.Failed(new BootFailure("RiseOn.Leaderboard", "Configuration", "Boot", "Leaderboard setup failed", error.Message, Array.Empty<BootAction>()))); }
         }
     }
