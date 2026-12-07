@@ -4,6 +4,16 @@ Dev tích hợp dùng định dạng [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+### Thay đổi
+
+- Dev Preview/Refactor/Undo rename dùng một lượt phân tích symbol cho Editor, Player và nhánh điều kiện; runner bỏ assembly không có source ứng viên trước khi tạo metadata, giữ inverse/rollback và kiểm snapshot trước khi ghi.
+
+- Dev tích hợp cài `com.riseon.utils` tối thiểu 5.1.3 để rename trong settings (Preview/Refactor/Undo qua CodeRename) chạy tiến trình phân tích bằng GC workstation, không vượt giới hạn 60 giây ở lần chạy đầu.
+
+- Dev tích hợp dùng các bản cùng đợt: `com.riseon.auth` 2.0.1.
+
+- Dev tích hợp cài `com.riseon.bootstrapper` 3.0.1 theo bảng dependency trong README.
+
 ## [2.0.0] - 2026-12-06
 
 Người nâng từ 1.0.0 đổi tên public result theo hướng dẫn bên dưới (major 2.0.0).

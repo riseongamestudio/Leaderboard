@@ -3,15 +3,14 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using RiseOn.Utils.Editor;
 using UnityEditor;
 using UnityEditor.Compilation;
 using UnityEditor.PackageManager;
 using UnityEngine;
 using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 namespace RiseOn.Leaderboard.Editor {
-    // Utils covers the active Editor compilation. The supplement unions symbol-bound edits
-    // across conditional branches, including scripts excluded by the current platform's asmdefs.
+    // One preview unions symbol-bound edits across Editor, Player, and conditional branches,
+    // including scripts excluded by the current platform's asmdefs.
     internal static class LeaderboardRename {
         [Serializable] internal sealed class Change { public string Path; public string Before; public string After; }
         private const string InversePath = "Library/RiseOn/LeaderboardRename/inverse.json";
@@ -21,21 +20,21 @@ namespace RiseOn.Leaderboard.Editor {
         [Serializable] private sealed class Input { public string Name; public string[] Sources; public string[] References; public string[] Defines; }
         [Serializable] private sealed class Request { public string TypeName; public string TypeAssembly; public Rename[] Renames; public Input[] Assemblies; public string[] Writable; }
         internal sealed class Plan {
-            internal readonly CodeRename.Plan editor;
             internal readonly Change[] changes;
             internal readonly (string From, string To)[] renames;
             internal readonly Dictionary<string, byte[]> sources;
             internal IReadOnlyList<string> Paths { get; }
-            internal Plan(CodeRename.Plan editor, Change[] changes, (string From, string To)[] renames, Dictionary<string, byte[]> sources) {
-                this.editor = editor; this.changes = changes; this.renames = renames; this.sources = sources;
-                Paths = Array.AsReadOnly(changes.Select(x => x.Path).Union(editor.Paths, StringComparer.OrdinalIgnoreCase).ToArray());
+            internal Plan(Change[] changes, (string From, string To)[] renames, Dictionary<string, byte[]> sources) {
+                this.changes = changes; this.renames = renames; this.sources = sources;
+                Paths = Array.AsReadOnly(changes.Select(x => x.Path).ToArray());
             }
         }
         internal static Plan Preview(Type type, IReadOnlyCollection<(string From, string To)> renames) {
             if (File.Exists(InversePath)) throw new InvalidOperationException("Choose " + LeaderboardActions.ApplyCatalog + " or " + LeaderboardActions.DiscardCatalog + " before previewing another rename.");
+            if (type == null) throw new ArgumentNullException(nameof(type));
+            if (renames == null) throw new ArgumentNullException(nameof(renames));
             var snapshots = Scripts().Select(Path.GetFullPath).ToDictionary(path => path, File.ReadAllBytes, StringComparer.OrdinalIgnoreCase);
-            var editor = CodeRename.Preview(type, renames);
-            if (renames.Count is 0) return new Plan(editor, Array.Empty<Change>(), renames.ToArray(), snapshots);
+            if (renames.Count is 0) return new Plan(Array.Empty<Change>(), renames.ToArray(), snapshots);
             var writable = Scripts().Select(Path.GetFullPath).ToArray();
             var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor).Concat(CompilationPipeline.GetAssemblies(AssembliesType.Player)).ToArray();
             var inputs = assemblies.Select(assembly => new Input {
@@ -75,7 +74,7 @@ namespace RiseOn.Leaderboard.Editor {
             Run(dotnet, Quote(executable) + " " + Quote(input) + " " + Quote(output));
             var result = JsonUtility.FromJson<Response>(File.ReadAllText(output));
             if (result?.Changes == null) throw new InvalidOperationException("Leaderboard rename returned no preview.");
-            return new Plan(editor, result.Changes, renames.ToArray(), snapshots);
+            return new Plan(result.Changes, renames.ToArray(), snapshots);
             static bool Managed(string path) {
                 using var stream = File.OpenRead(path); using var reader = new BinaryReader(stream);
                 stream.Position = 0x3c; var pe = reader.ReadUInt32(); stream.Position = pe;
@@ -102,9 +101,8 @@ namespace RiseOn.Leaderboard.Editor {
             foreach (var change in plan.changes) {
                 if (!allowed.Contains(change.Path) || !File.Exists(change.Path) || Convert.ToBase64String(File.ReadAllBytes(change.Path)) != change.Before) throw new InvalidOperationException("Leaderboard rename preview is stale: " + change.Path);
             }
-            // Both previews share the same original bytes. Validate all files before writing.
+            // Validate the complete preview before writing any source.
             try {
-                CodeRename.Apply(plan.editor);
                 foreach (var change in plan.changes) File.WriteAllBytes(change.Path, Convert.FromBase64String(change.After));
                 // Persist the verified inverse before Unity reloads scripts with the old declaration.
                 Directory.CreateDirectory(Path.GetDirectoryName(InversePath));

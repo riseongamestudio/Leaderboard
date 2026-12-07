@@ -1,6 +1,6 @@
 # Hướng dẫn cho người kiểm
 
-Người kiểm tạo project thử ngoài repo, cài Odin và define ODIN_INSPECTOR, thêm package này vào manifest.testables. Người kiểm dùng Auth 2.0.0 và cùng baseline dependencies trong package.json; native Apple chỉ cài trên project Mac/iOS. Người kiểm chạy Unity batchmode với timeout, không mở Editor GUI trên desktop người dùng.
+Người kiểm tạo project thử ngoài repo, cài Odin và define ODIN_INSPECTOR, thêm package này vào manifest.testables. Người kiểm dùng Auth 2.0.1 và cùng baseline dependencies trong package.json; native Apple chỉ cài trên project Mac/iOS. Người kiểm chạy Unity batchmode với timeout, không mở Editor GUI trên desktop người dùng.
 
 Người kiểm chạy `-runTests -testPlatform EditMode -testFilter RiseOn.Leaderboard.Tests` để kiểm packing, metadata, session/cursor, recurring, TTL, lỗi row và catalog. Query race kiểm tab mới dispatch trong lúc query cũ đang kiểm Auth cuối, release continuation và không cache kết quả bị bỏ. Fixture EditMode chỉ inject session mô phỏng qua reflection ở test; runtime pack không dùng reflection.
 

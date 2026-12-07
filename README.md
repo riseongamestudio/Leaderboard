@@ -18,10 +18,10 @@ Dev Unity dùng `com.riseon.leaderboard` để submit điểm, đọc trang và 
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
 | Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
-| `com.riseon.auth` | 2.0.0 | Registry RiseOn | Session và AuthPlayer |
-| `com.riseon.bootstrapper` | 3.0.0 | Registry RiseOn | BootStep và thứ tự khởi động |
+| `com.riseon.auth` | 2.0.1 | Registry RiseOn | Session và AuthPlayer |
+| `com.riseon.bootstrapper` | 3.0.1 | Registry RiseOn | BootStep và thứ tự khởi động |
 | `com.riseon.debug` | 3.0.0 | Registry RiseOn | Menu kiểm cho dev |
-| `com.riseon.utils` | 5.1.1 | Registry RiseOn | Controls Editor và CodeRename |
+| `com.riseon.utils` | 5.1.3 | Registry RiseOn | Controls Editor |
 | `com.google.play.games` | 2.3.0 | Registry RiseOn | Play Games v2 trên Android |
 | `com.unity.modules.androidjni` | 1.0.0 | Module Unity | Module runtime của pack |
 | `com.unity.modules.uielements` | 1.0.0 | Module Unity | Module runtime của pack |
@@ -141,3 +141,4 @@ Dev đọc [CHANGELOG](CHANGELOG.md) để biết bề mặt hiện tại của 
 ## Giấy phép
 
 Người phân phối đọc [MIT](LICENSE.md); SDK Google/Apple giữ license riêng.
+Người bảo trì dùng runner rename của pack để hợp nhất symbol-bound edits từ Editor, Player và các nhánh điều kiện trong một preview; dev xem Paths trước khi Refactor, tạo preview mới nếu tập source hoặc bytes đã đổi.
