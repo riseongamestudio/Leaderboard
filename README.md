@@ -39,7 +39,7 @@ Dev cấu hình registry bên dưới rồi thêm package vào `Packages/manifes
 <!-- riseon:self-install -->
 
 ```json
-"com.riseon.leaderboard": "2.0.0"
+"com.riseon.leaderboard": "2.0.1"
 ```
 
 <!-- /riseon:self-install -->

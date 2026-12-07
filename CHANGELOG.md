@@ -4,6 +4,8 @@ Dev tích hợp dùng định dạng [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-07
+
 ### Thay đổi
 
 - Dev Preview/Refactor/Undo rename dùng một lượt phân tích symbol cho Editor, Player và nhánh điều kiện; runner bỏ assembly không có source ứng viên trước khi tạo metadata, giữ inverse/rollback và kiểm snapshot trước khi ghi.
