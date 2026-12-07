@@ -19,9 +19,9 @@ Dev Unity dùng `com.riseon.leaderboard` để submit điểm, đọc trang và 
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
 | Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
 | `com.riseon.auth` | 2.0.1 | Registry RiseOn | Session và AuthPlayer |
-| `com.riseon.bootstrapper` | 3.0.1 | Registry RiseOn | BootStep và thứ tự khởi động |
-| `com.riseon.debug` | 3.0.0 | Registry RiseOn | Menu kiểm cho dev |
-| `com.riseon.utils` | 5.1.3 | Registry RiseOn | Controls Editor |
+| `com.riseon.bootstrapper` | 3.1.0 | Registry RiseOn | BootStep và thứ tự khởi động |
+| `com.riseon.debug` | 3.0.1 | Registry RiseOn | Menu kiểm cho dev |
+| `com.riseon.utils` | 6.0.0 | Registry RiseOn | Controls Editor |
 | `com.google.play.games` | 2.3.0 | Registry RiseOn | Play Games v2 trên Android |
 | `com.unity.modules.androidjni` | 1.0.0 | Module Unity | Module runtime của pack |
 | `com.unity.modules.uielements` | 1.0.0 | Module Unity | Module runtime của pack |
@@ -39,7 +39,7 @@ Dev cấu hình registry bên dưới rồi thêm package vào `Packages/manifes
 <!-- riseon:self-install -->
 
 ```json
-"com.riseon.leaderboard": "2.0.1"
+"com.riseon.leaderboard": "2.0.2"
 ```
 
 <!-- /riseon:self-install -->
@@ -134,6 +134,8 @@ Dev xử lý cảnh báo `ROLB001` khi gọi trực tiếp API leaderboard đã 
 | [Tests](Tests/README.md) | Người kiểm chạy EditMode, PlayMode, analyzer và artifact probes |
 | [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v2.0.0/Generator~/README.md) | Người bảo trì rebuild DLL analyzer có pin |
 
+Người bảo trì kiểm bản này cùng Utils 6.0.0; project kiểm phát hành cài Utils từ registry RiseOn theo bảng dependency. Người viết test dùng assembly `RiseOn.Utils.TestSupport` để bảo vệ file/meta và dọn folder do test tạo.
+
 ## Lịch sử thay đổi
 
 Dev đọc [CHANGELOG](CHANGELOG.md) để biết bề mặt hiện tại của checkout.
@@ -141,4 +143,7 @@ Dev đọc [CHANGELOG](CHANGELOG.md) để biết bề mặt hiện tại của 
 ## Giấy phép
 
 Người phân phối đọc [MIT](LICENSE.md); SDK Google/Apple giữ license riêng.
-Người bảo trì dùng runner rename của pack để hợp nhất symbol-bound edits từ Editor, Player và các nhánh điều kiện trong một preview; dev xem Paths trước khi Refactor, tạo preview mới nếu tập source hoặc bytes đã đổi.
+Người bảo trì dùng `Utils.CodeRename` dùng chung để hợp nhất symbol-bound edits từ Editor, Player và các nhánh điều kiện trong một preview; dev xem Paths trước khi Refactor, tạo preview mới nếu tập source hoặc bytes đã đổi.
+
+
+Người bảo trì chạy script kiểm template còn lưu trong .github/scripts/ cần checkout Utils 6 đặt cạnh Leaderboard, hoặc đặt RISEON_UTILS_TOOLS trỏ tới thư mục 	ools của Utils trong môi trường lệnh. Script dùng supervisor chung để theo dõi CPU/output, hỗ trợ Ctrl+C và thu hồi cây tiến trình; không dùng deadline 180 giây. Job template chỉ áp dụng khi repository là PackageTemplate; nó không chạy trong CI của Leaderboard.

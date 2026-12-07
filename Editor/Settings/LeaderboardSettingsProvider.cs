@@ -9,7 +9,7 @@ namespace RiseOn.Leaderboard.Editor {
     internal sealed class LeaderboardSettingsProvider : SettingsProvider {
         private PropertyTree tree;
         private LeaderboardSettings drawn;
-        private LeaderboardRename.Plan preview;
+        private CodeRename.Plan preview;
         private string previewSignature, message, error;
         internal string Message => message;
         internal string Error => error;
@@ -89,7 +89,7 @@ namespace RiseOn.Leaderboard.Editor {
                 LeaderboardSimulation.DrawSettings();
             } finally { EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = labelWidth; }
         }
-        internal static void Refactor(LeaderboardSettings settings, LeaderboardRename.Plan plan) {
+        internal static void Refactor(LeaderboardSettings settings, CodeRename.Plan plan) {
             LeaderboardRename.Apply(plan); Undo.RecordObject(settings, LeaderboardActions.RefactorUsages);
             foreach (var board in settings.boards) board.appliedSymbol = board.symbol;
             Save(settings);

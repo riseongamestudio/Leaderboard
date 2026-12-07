@@ -4,6 +4,13 @@ Dev tích hợp dùng định dạng [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+## [2.0.2] - 2026-12-08
+
+### Sửa
+
+- Người bảo trì dùng Utils 6.0.0 cho helper test và điều phối rename dùng chung; không còn bản sao FileGuard hoặc compiler runner trong pack.
+
+
 ## [2.0.1] - 2026-12-07
 
 ### Thay đổi

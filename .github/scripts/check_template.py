@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import os
 import re
 from pathlib import Path
 import subprocess
@@ -10,10 +11,13 @@ import tempfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
+UTILS_TOOLS = Path(os.environ.get("RISEON_UTILS_TOOLS", ROOT.parent / "Utils/tools"))
+sys.path.insert(0, str(UTILS_TOOLS))
+from process_progress import run_process
 
 
 def run(args, cwd=ROOT):
-    result = subprocess.run(list(map(str, args)), cwd=cwd, capture_output=True, check=True, timeout=180)
+    result = run_process(list(map(str, args)), cwd=cwd, capture_output=True, check=True)
     if result.stderr:
         sys.stderr.write(result.stderr.decode("utf-8", "replace"))
     return result.stdout
