@@ -13,7 +13,7 @@ Người bảo trì giữ vendor baseline và provenance. Android Task callbacks
 Người kiểm chạy batchmode trên project dùng một lần; native build helper thay cấu hình probe, không chạy trên game. Người kiểm tách compile/link, runtime LocalOnly và SignedIn service evidence. Ảnh settings chạy trên desktop ẩn, không mở cửa sổ trên desktop người dùng.
 
 Người bảo trì chạy tooling được pin trong riseon-tooling.json, analyzer checks, EditMode/PlayMode, Player scripts Android/iOS và negative Odin gate. Người bảo trì giữ báo cáo/log ngoài repo và ghi thay đổi vào CHANGELOG [Unreleased]. Người phát hành cần quyền riêng cho push/tag/registry và phải có console/account/signing phù hợp để nghiệm thu native service.
-Người bảo trì đối chiếu [chuẩn tooling được pin](https://github.com/riseongamestudio/upm/blob/ef3d591f077bd551245b05a5280f68e181bde0c5/CONTRIBUTING.md) khi cập nhật launcher hoặc workflow.
+Người bảo trì đối chiếu [chuẩn tooling được pin](https://github.com/riseongamestudio/upm/blob/b54f311501670e4d87bf5a78b2598823120b6bbc/CONTRIBUTING.md) khi cập nhật launcher hoặc workflow.
 
 
 Người kiểm chạy contract checks bằng .NET SDK 9.0.321 từ repo Auth: `dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release -- <Auth> <Friends> <Leaderboard>`. Roslyn kiểm nguồn tên thao tác trên toàn source C# và tài liệu; mutation checks đưa lỗi vào file mới để kiểm bộ chặn. Người bảo trì sửa tên trong LeaderboardActions và cập nhật tài liệu cùng lượt.
