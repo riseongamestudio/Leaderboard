@@ -143,7 +143,7 @@ Dev đọc [CHANGELOG](CHANGELOG.md) để biết bề mặt hiện tại của 
 ## Giấy phép
 
 Người phân phối đọc [MIT](LICENSE.md); SDK Google/Apple giữ license riêng.
-Người bảo trì dùng `Utils.CodeRename` dùng chung để hợp nhất symbol-bound edits từ Editor, Player và các nhánh điều kiện trong một preview; dev xem Paths trước khi Refactor, tạo preview mới nếu tập source hoặc bytes đã đổi.
+Người bảo trì dùng `Utils.CodeRename` dùng chung để hợp nhất symbol-bound edits từ Editor, Player và các nhánh điều kiện trong một preview; dev xem Paths trước khi Refactor usages, tạo preview mới nếu tập source hoặc bytes đã đổi.
 
 
 Người bảo trì chạy script kiểm template còn lưu trong .github/scripts/ cần checkout Utils 6 đặt cạnh Leaderboard, hoặc đặt RISEON_UTILS_TOOLS trỏ tới thư mục 	ools của Utils trong môi trường lệnh. Script dùng supervisor chung để theo dõi CPU/output, hỗ trợ Ctrl+C và thu hồi cây tiến trình; không dùng deadline 180 giây. Job template chỉ áp dụng khi repository là PackageTemplate; nó không chạy trong CI của Leaderboard.
