@@ -18,8 +18,8 @@ Dev Unity dùng `com.riseon.leaderboard` để submit điểm, đọc trang và 
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
 | Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
-| `com.riseon.auth` | 2.0.1 | Registry RiseOn | Session và AuthPlayer |
-| `com.riseon.bootstrapper` | 3.1.0 | Registry RiseOn | BootStep và thứ tự khởi động |
+| `com.riseon.auth` | 3.0.0 | Registry RiseOn | Session và AuthPlayer |
+| `com.riseon.bootstrapper` | 4.0.0 | Registry RiseOn | BootStep và thứ tự khởi động |
 | `com.riseon.debug` | 3.0.1 | Registry RiseOn | Menu kiểm cho dev |
 | `com.riseon.utils` | 6.0.0 | Registry RiseOn | Controls Editor |
 | `com.google.play.games` | 2.3.0 | Registry RiseOn | Play Games v2 trên Android |
@@ -39,7 +39,7 @@ Dev cấu hình registry bên dưới rồi thêm package vào `Packages/manifes
 <!-- riseon:self-install -->
 
 ```json
-"com.riseon.leaderboard": "2.0.2"
+"com.riseon.leaderboard": "3.0.0"
 ```
 
 <!-- /riseon:self-install -->
@@ -139,6 +139,12 @@ Người bảo trì kiểm bản này cùng Utils 6.0.0; project kiểm phát h�
 ## Lịch sử thay đổi
 
 Dev đọc [CHANGELOG](CHANGELOG.md) để biết bề mặt hiện tại của checkout.
+
+## Profile khởi động
+
+Dev cấu hình bật/tắt, chặn/nền, predecessor, weight, text, action lỗi và ngưỡng chậm trong **Project Settings > RiseOn > Bootstrapper**, theo từng profile. Pack chỉ khai `CreateDefaults()` và dependency bắt buộc; settings nghiệp vụ vẫn thuộc pack này.
+
+Auto mặc định kích hoạt boot một lần từ scene đầu tiên (scene chưa gán dùng Default). Dev muốn kích hoạt chủ động tắt Auto và gọi `BootSdk.Start(BootProfiles.Gameplay)` sau khi sinh key profile tr?n trang Bootstrapper; hàm trả ngay cùng `BootRun` khi gọi lại cùng profile. Dev `await BootSdk.Completed` để chờ bước chặn hoặc gọi `WhenReady()` trên BootStep tương ứng của pack để đọc kết quả bước. Chờ trước kích hoạt hoặc bước bị tắt báo lỗi rõ; profile khác sau kích hoạt bị từ chối. Dev đọc Snapshot/Report để xem cả bước nền.
 
 ## Giấy phép
 

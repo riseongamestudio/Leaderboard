@@ -84,7 +84,7 @@ namespace RiseOn.Leaderboard.Editor {
                     }
                 }
                 using (var section = Section.Foldout("Leaderboard.Boot", "Boot", "Add LeaderboardSdk.Boot once. Requires AuthSdk.Boot; LocalOnly leaves the adapter ready.")) {
-                    if (section.Open) { EditorGUI.BeginChangeCheck(); tree.GetPropertyAtPath(nameof(LeaderboardSettings.boot)).Draw(new GUIContent("Boot settings")); if (EditorGUI.EndChangeCheck()) { tree.ApplyChanges(); Changed(); Save(settings); } if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); }
+                    if (section.Open) { if (GUILayout.Button("Open boot plan")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrapper"); }
                 }
                 LeaderboardSimulation.DrawSettings();
             } finally { EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = labelWidth; }

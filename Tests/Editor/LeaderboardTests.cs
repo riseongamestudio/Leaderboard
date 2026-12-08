@@ -254,14 +254,14 @@ namespace RiseOn.Leaderboard.Tests {
                 var removed = new BoardDefinition { symbol = "Removed" };
                 settings.boards.AddRange(new[] { kept, removed });
                 settings.appliedDraft = JsonUtility.ToJson(new LeaderboardArtifacts.CatalogInput { boards = settings.boards });
-                var boot = settings.boot;
+
                 kept.iosId = "changed"; kept.androidSourceGuid = null;
                 settings.boards.Remove(removed); settings.boards.Add(new BoardDefinition { symbol = "Added" });
                 LeaderboardSettingsProvider.Revert(settings);
                 Assert.That(settings.boards.Select(row => row.symbol), Is.EqualTo(new[] { "Kept", "Removed" }));
                 Assert.That(settings.boards[0], Is.SameAs(kept));
                 Assert.That(kept.iosId, Is.EqualTo("original")); Assert.That(kept.androidSourceGuid, Is.EqualTo("source-guid"));
-                Assert.That(kept.androidSourceSymbol, Is.EqualTo("Vendor.Points")); Assert.That(settings.boot, Is.SameAs(boot));
+                Assert.That(kept.androidSourceSymbol, Is.EqualTo("Vendor.Points"));
                 Assert.That(LeaderboardSettingsProvider.HasUnapplied(settings), Is.False);
             } finally { UnityEngine.Object.DestroyImmediate(settings); }
         }
