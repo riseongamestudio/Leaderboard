@@ -4,6 +4,10 @@ Dev tích hợp dùng định dạng [Keep a Changelog](https://keepachangelog.c
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-09
+
+- Dev dùng Auth 3.0.1 để dock giả lập chung phủ theme mọi control con; CI kiểm contract tên thao tác trên từng commit và tag.
+
 ## [3.0.0] - 2026-12-08
 
 

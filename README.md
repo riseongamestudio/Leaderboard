@@ -18,7 +18,7 @@ Dev Unity dùng `com.riseon.leaderboard` để submit điểm, đọc trang và 
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop trả Unsupported |
 | Odin Inspector | License của project | Asset Store, bật `ODIN_INSPECTOR` | Gate mọi assembly và controls Editor |
-| `com.riseon.auth` | 3.0.0 | Registry RiseOn | Session và AuthPlayer |
+| `com.riseon.auth` | 3.0.1 | Registry RiseOn | Session và AuthPlayer |
 | `com.riseon.bootstrapper` | 4.0.0 | Registry RiseOn | BootStep và thứ tự khởi động |
 | `com.riseon.debug` | 3.0.1 | Registry RiseOn | Menu kiểm cho dev |
 | `com.riseon.utils` | 6.0.0 | Registry RiseOn | Controls Editor |
@@ -39,7 +39,7 @@ Dev cấu hình registry bên dưới rồi thêm package vào `Packages/manifes
 <!-- riseon:self-install -->
 
 ```json
-"com.riseon.leaderboard": "3.0.0"
+"com.riseon.leaderboard": "3.0.1"
 ```
 
 <!-- /riseon:self-install -->

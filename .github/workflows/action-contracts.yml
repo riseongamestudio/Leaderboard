@@ -1,0 +1,35 @@
+name: Social action contracts
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.321
+      - uses: actions/checkout@v4
+        with:
+          repository: riseongamestudio/Auth
+          ref: a0398e8b97584dddd2c74348ffc282cca90c67f0
+          path: .contract-auth
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: riseongamestudio/Friends
+          ref: 1bab29d27b6a5867c86cf00a948b73a926cc4d40
+          path: .contract-friends
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          Move-Item -LiteralPath .contract-auth -Destination "$env:RUNNER_TEMP/contract-auth"
+          Move-Item -LiteralPath .contract-friends -Destination "$env:RUNNER_TEMP/contract-friends"
+      - shell: pwsh
+        working-directory: ${{ runner.temp }}/contract-auth
+        run: dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release
+        env:
+          AUTH_CONTRACT_FRIENDS: ${{ runner.temp }}/contract-friends
+          AUTH_CONTRACT_LEADERBOARD: ${{ github.workspace }}
