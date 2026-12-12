@@ -52,7 +52,7 @@ namespace RiseOn.Leaderboard.Editor {
                 if ((settings == null || settings.boards.Count is 0 && string.IsNullOrEmpty(settings.fingerprint) && string.IsNullOrEmpty(settings.appliedDraft)) && !File.Exists(Output) && !File.Exists(Input) && !File.Exists(CatalogPath)) return issues;
             } else if (target is BuildTarget.Android && AuthBuild.IsGooglePlayGamesNotSetUp) issues.Add(new(target, true, "Leaderboard mappings exist but Google Play Games is not set up. Complete Google setup before building.", "Open Auth setup", () => SettingsService.OpenProjectSettings("Project/RiseOn/Auth")));
             try {
-                if (settings == null) throw new InvalidOperationException("The leaderboard settings are missing but catalog artifacts remain. Restore the settings and Apply.");
+                if (settings == null) throw new InvalidOperationException("The leaderboard settings are missing but catalog artifacts remain. Restore the settings and choose " + LeaderboardActions.ApplyCatalog + ".");
                 Validate(settings); var resolved = Resolve(settings);
                 if (settings.fingerprint != Fingerprint(resolved) || !File.Exists(Output) || File.ReadAllText(Output, Encoding.UTF8) != Code(resolved) || !File.Exists(Input) || File.ReadAllText(Input) != JsonUtility.ToJson(resolved, true)) throw new InvalidOperationException("Catalog output is missing or stale. Review the draft and choose " + LeaderboardActions.ApplyCatalog + ".");
                 var catalog = AssetDatabase.LoadAssetAtPath<LeaderboardCatalog>(CatalogPath);

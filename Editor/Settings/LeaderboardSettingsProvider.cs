@@ -88,6 +88,16 @@ namespace RiseOn.Leaderboard.Editor {
                 }
                 LeaderboardSimulation.DrawSettings();
             } finally { EditorGUILayout.EndScrollView(); EditorGUIUtility.labelWidth = labelWidth; }
+
+            static (string From, string To)[] Renames(LeaderboardSettings settings) { return settings.boards.Where(row => !string.IsNullOrEmpty(row.appliedSymbol) && row.appliedSymbol != row.symbol).Select(row => (row.appliedSymbol, row.symbol)).ToArray(); }
+
+            static void Remove(LeaderboardSettings settings, int index) {
+                var row = settings.boards[index];
+                var paths = string.IsNullOrEmpty(row.appliedSymbol) ? Array.Empty<string>() : LeaderboardRename.Preview(Keys(), new[] { (row.appliedSymbol, "DeletedBoard_" + row.guid) }).Paths.ToArray();
+                if (paths.Length > 0) throw new InvalidOperationException("Remove these board usages before deleting:\n" + string.Join("\n", paths));
+                if (!EditorUtility.DisplayDialog("Delete board", "Remove the local catalog row? Platform scores and console resources are retained.", "Delete", "Cancel")) return;
+                Undo.RecordObject(settings, "Delete board"); settings.boards.RemoveAt(index); Save(settings);
+            }
         }
         internal static void Refactor(LeaderboardSettings settings, CodeRename.Plan plan) {
             LeaderboardRename.Apply(plan); Undo.RecordObject(settings, LeaderboardActions.RefactorUsages);
@@ -114,14 +124,7 @@ namespace RiseOn.Leaderboard.Editor {
         }
         internal void Run(Action action) { Changed(); try { action(); } catch (Exception failure) { message = null; error = failure.Message; UnityEngine.Debug.LogException(failure); } }
         private static Type Keys() { return AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType("RiseOn.Leaderboard.Generated.Boards")).FirstOrDefault(type => type != null) ?? throw new InvalidOperationException("Choose " + LeaderboardActions.ApplyCatalog + " and wait for the generated keys to compile first."); }
-        private static (string From, string To)[] Renames(LeaderboardSettings settings) { return settings.boards.Where(row => !string.IsNullOrEmpty(row.appliedSymbol) && row.appliedSymbol != row.symbol).Select(row => (row.appliedSymbol, row.symbol)).ToArray(); }
-        private static void Remove(LeaderboardSettings settings, int index) {
-            var row = settings.boards[index];
-            var paths = string.IsNullOrEmpty(row.appliedSymbol) ? Array.Empty<string>() : LeaderboardRename.Preview(Keys(), new[] { (row.appliedSymbol, "DeletedBoard_" + row.guid) }).Paths.ToArray();
-            if (paths.Length > 0) throw new InvalidOperationException("Remove these board usages before deleting:\n" + string.Join("\n", paths));
-            if (!EditorUtility.DisplayDialog("Delete board", "Remove the local catalog row? Platform scores and console resources are retained.", "Delete", "Cancel")) return;
-            Undo.RecordObject(settings, "Delete board"); settings.boards.RemoveAt(index); Save(settings);
-        }
+
         private static void Save(LeaderboardSettings settings) { EditorUtility.SetDirty(settings); DeferredSave.Request(settings); }
     }
 }

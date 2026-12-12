@@ -145,6 +145,20 @@ namespace RiseOn.Leaderboard {
                     return new LeaderboardResult<BoardPage<TScore>>(Record(new(LeaderboardCode.Success, operation, AuthSdk.State.Platform)), value);
                 } finally { if (cursor != null && (loading == null || loading.IsCompleted)) cursor.busy = false; }
             });
+
+            static bool Current<T>(BoardCursor<T> cursor) {
+                if (cursor.query.scope is BoardScope.Friends && DateTimeOffset.UtcNow - cursor.created >= TimeSpan.FromDays(30)) { Invalidate(true); return false; }
+                return provider != null && cursor.epoch == epoch && cursor.generation == AuthSdk.State.Generation && cursor.platform == AuthSdk.State.Platform && Resolve(cursor.key) != null && queries.GetValueOrDefault(cursor.key.Id) == cursor.queryVersion && (cursor.query.scope is not BoardScope.Friends || cursor.friendsVersion == friendsVersion);
+            }
+
+            static async Task<LeaderboardResult<NativePage>> SafeLoad(Task<LeaderboardResult<NativePage>> task) { try { return await task; } catch (Exception error) { return new(LeaderboardResult.Fail(LeaderboardCode.Unavailable, "Load", error.Message, error.GetType().FullName)); } }
+
+            static async Task DiscardWhenComplete<T>(Task<LeaderboardResult<NativePage>> task, ILeaderboardPlatform adapter, BoardCursor<T> cursor) {
+                try { var result = await task; if (result.Value?.next != null) adapter.Release(result.Value.next); }
+                finally { pending.Remove(task); if (cursor != null) cursor.busy = false; }
+            }
+
+            static LeaderboardResult<T> Failure<T>(LeaderboardResult status) { return new(Record(status)); }
         }
         public static Task<LeaderboardResult> ShowAsync(BoardKey key, BoardScope scope = BoardScope.Global, BoardTimeSpan timeSpan = BoardTimeSpan.AllTime, CancellationToken token = default) {
             return LeaderboardThread.Run(async () => {
@@ -169,10 +183,7 @@ namespace RiseOn.Leaderboard {
         }
         private static LeaderboardResult MissingBoard(string operation) { return LeaderboardResult.Fail(LeaderboardCode.Configuration, operation, "The generated board key is missing or stale. " + LeaderboardActions.ApplyInstruction); }
         private static BoardDefinition Resolve(BoardKey key) { return key == null ? null : catalog?.boards.SingleOrDefault(board => board.guid == key.Id.ToString("N") && board.DefinitionVersion == key.DefinitionVersion); }
-        private static bool Current<T>(BoardCursor<T> cursor) {
-            if (cursor.query.scope is BoardScope.Friends && DateTimeOffset.UtcNow - cursor.created >= TimeSpan.FromDays(30)) { Invalidate(true); return false; }
-            return provider != null && cursor.epoch == epoch && cursor.generation == AuthSdk.State.Generation && cursor.platform == AuthSdk.State.Platform && Resolve(cursor.key) != null && queries.GetValueOrDefault(cursor.key.Id) == cursor.queryVersion && (cursor.query.scope is not BoardScope.Friends || cursor.friendsVersion == friendsVersion);
-        }
+
         private static BoardEntry<T> Decode<T>(BoardKey<T> key, BoardDefinition board, NativeRow row) {
             var flags = row.invalidMetadata ? BoardRowFlags.InvalidMetadata : BoardRowFlags.None; T score = default;
             try { score = key.decode(board.Decode(row.score)); }
@@ -210,6 +221,10 @@ namespace RiseOn.Leaderboard {
                 return WithOperation(result, operation);
             } finally { if (safe.IsCompleted) pending.Remove(safe); else _ = RemoveWhenComplete(safe); }
             static async Task<LeaderboardResult<bool>> Convert(Task<LeaderboardResult> task) { return new(await task, true); }
+
+            static async Task<LeaderboardResult> Safe(Task<LeaderboardResult> task, string operation) { try { return await task; } catch (Exception error) { return LeaderboardResult.Fail(LeaderboardCode.Unavailable, operation, error.Message, error.GetType().FullName); } }
+
+            static async Task RemoveWhenComplete(Task task) { try { await task; } finally { pending.Remove(task); } }
         }
         private static async Task<LeaderboardResult<T>> Wait<T>(Task<LeaderboardResult<T>> task, CancellationToken token, string operation, bool submit = false) {
             if (!token.CanBeCanceled) return await task;
@@ -219,16 +234,10 @@ namespace RiseOn.Leaderboard {
                 return await task;
             }
         }
-        private static async Task<LeaderboardResult> Safe(Task<LeaderboardResult> task, string operation) { try { return await task; } catch (Exception error) { return LeaderboardResult.Fail(LeaderboardCode.Unavailable, operation, error.Message, error.GetType().FullName); } }
-        private static async Task<LeaderboardResult<NativePage>> SafeLoad(Task<LeaderboardResult<NativePage>> task) { try { return await task; } catch (Exception error) { return new(LeaderboardResult.Fail(LeaderboardCode.Unavailable, "Load", error.Message, error.GetType().FullName)); } }
-        private static async Task DiscardWhenComplete<T>(Task<LeaderboardResult<NativePage>> task, ILeaderboardPlatform adapter, BoardCursor<T> cursor) {
-            try { var result = await task; if (result.Value?.next != null) adapter.Release(result.Value.next); }
-            finally { pending.Remove(task); if (cursor != null) cursor.busy = false; }
-        }
-        private static async Task RemoveWhenComplete(Task task) { try { await task; } finally { pending.Remove(task); } }
+
         private static LeaderboardResult WithOperation(LeaderboardResult status, string operation) { return status.Succeeded ? new(status.Code, operation, status.Platform) : LeaderboardResult.Fail(status.Code, operation, status.Error?.Message, status.Error?.VendorDomain, status.Error?.VendorCode); }
         private static LeaderboardResult Record(LeaderboardResult result) { LastResult = result; return result; }
-        private static LeaderboardResult<T> Failure<T>(LeaderboardResult status) { return new(Record(status)); }
+
         private sealed class Subscription : IDisposable {
             private Action callback;
             internal Subscription(Action callback) { this.callback = callback; }

@@ -6,7 +6,7 @@ Enter a local Android ID when there is no vendor source. To use constants, link 
 
 **Apply catalog and outputs** writes Assets/RiseOn/Leaderboard/Generated/Boards.g.cs, Catalog.leaderboard, and Assets/RiseOn/Leaderboard/Resources/RiseOnLeaderboardCatalog.asset. Wait for compilation. Input/code have no timestamps; reordering keeps bytes deterministic. External source changes produce a stale issue; apply them explicitly. Builds never repair outputs.
 
-Rename with **Preview renames**, inspect Paths, **Refactor usages**, then **Apply catalog and outputs**. Refactor uses Utils CodeRename plus Roslyn analysis of conditional/platform assemblies, preserving ordinary strings/comments. Preview records script bytes/membership; changed scripts/drafts require a fresh preview. I/O failure attempts restoration and names paths it could not restore.
+Rename with **Preview renames**, inspect Paths, **Refactor usages**, then **Apply catalog and outputs**. **Refactor usages** uses Utils CodeRename plus Roslyn analysis of conditional/platform assemblies, preserving ordinary strings/comments. **Preview renames** records script bytes/membership; changed scripts/drafts require a fresh preview. I/O failure attempts restoration and names paths it could not restore.
 
 **Discard edits and pending rename** discards every catalog draft and reverses only refactors not yet recorded by **Apply catalog and outputs**. Applied outputs and Boot settings remain. Leaving the page with drafts requires apply/discard. Reversal needs the captured bytes/script list. If stale, restore the scripts or apply the refactored name before previewing a separate reverse rename. Asset Undo does not reverse source/generated output.
 

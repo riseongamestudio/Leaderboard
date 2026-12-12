@@ -24,8 +24,10 @@ namespace RiseOn.Leaderboard.Editor {
             AssemblyReloadEvents.beforeAssemblyReload += Stop;
             EditorApplication.quitting += Stop;
             Undo.undoRedoPerformed += () => { if (EditorUtility.IsDirty(LeaderboardFixture.instance)) LeaderboardFixture.instance.Store(); };
+
+            static void Stop() { LeaderboardSdk.Shutdown(); Current = null; SimulationView.Close(); }
         }
-        private static void Stop() { LeaderboardSdk.Shutdown(); Current = null; SimulationView.Close(); }
+
         internal static void DrawSettings() {
             using var section = Section.Foldout("Leaderboard.Simulation", "Simulation", "Uses AuthSdk's Editor session. Fixtures stay in Library/RiseOn/LeaderboardSimulation.");
             if (!section.Open) return;

@@ -9,12 +9,7 @@ namespace RiseOn.Leaderboard {
     internal sealed class AndroidLeaderboard : ILeaderboardPlatform {
         private AndroidJavaObject bridge;
         private bool disposed;
-        private void Open() {
-            if (bridge != null) return;
-            using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
-            using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
-            bridge = new AndroidJavaObject("com.riseon.leaderboard.LeaderboardBridge", activity);
-        }
+
         public async Task<LeaderboardResult> Submit(BoardDefinition board, long score, int? metadata) {
             return (await Call("submit", board.AndroidId, score, metadata?.ToString(CultureInfo.InvariantCulture) ?? string.Empty)).Status;
         }
@@ -25,9 +20,16 @@ namespace RiseOn.Leaderboard {
         public async Task<LeaderboardResult> RequestFriendsAccess() { return (await Call("requestFriends")).Status; }
         private Task<LeaderboardResult<NativePage>> Call(string method, params object[] args) {
             var completion = new TaskCompletionSource<LeaderboardResult<NativePage>>();
-            try { Open(); bridge.Call(method, args.Concat(new object[] { new Callback(completion, method) }).ToArray()); }
+            try { Open(this); bridge.Call(method, args.Concat(new object[] { new Callback(completion, method) }).ToArray()); }
             catch (Exception error) { completion.TrySetResult(new(LeaderboardResult.Fail(LeaderboardCode.Unavailable, method, error.Message, error.GetType().FullName))); }
             return completion.Task;
+
+            static void Open(AndroidLeaderboard context) {
+                if (context.bridge != null) return;
+                using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
+                using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
+                context.bridge = new AndroidJavaObject("com.riseon.leaderboard.LeaderboardBridge", activity);
+            }
         }
         public void Release(object continuation) { if (!disposed && bridge != null && continuation is long id) bridge.Call("release", id); }
         public void Invalidate() { if (!disposed && bridge != null) bridge.Call("invalidate"); }
@@ -49,11 +51,13 @@ namespace RiseOn.Leaderboard {
                         completion.TrySetResult(new(status, new NativePage { rows = reply.rows?.Select(Copy).ToArray() ?? Array.Empty<NativeRow>(), own = reply.own == null ? null : Copy(reply.own), next = reply.next is 0 ? null : reply.next, source = "PlayGames", stale = reply.stale }));
                     } catch (Exception error) { completion.TrySetResult(new(LeaderboardResult.Fail(LeaderboardCode.Unavailable, operation, error.Message, error.GetType().FullName))); }
                 });
+
+                static NativeRow Copy(Row row) {
+                    var valid = int.TryParse(row.tag, NumberStyles.None, CultureInfo.InvariantCulture, out var metadata) && metadata > 0;
+                    return new NativeRow { player = string.IsNullOrEmpty(row.id) ? null : AuthPlayer.FromPlatformId(AuthPlatform.Android, row.id, AuthSdk.State.Generation, row.name, string.IsNullOrEmpty(row.photo) ? null : () => PlayerPhoto.Load(row.photo)), rank = row.rank > 0 ? row.rank : null, score = row.score, metadata = valid ? metadata : null, invalidMetadata = !string.IsNullOrEmpty(row.tag) && !valid };
+                }
             }
-            private static NativeRow Copy(Row row) {
-                var valid = int.TryParse(row.tag, NumberStyles.None, CultureInfo.InvariantCulture, out var metadata) && metadata > 0;
-                return new NativeRow { player = string.IsNullOrEmpty(row.id) ? null : AuthPlayer.FromPlatformId(AuthPlatform.Android, row.id, AuthSdk.State.Generation, row.name, string.IsNullOrEmpty(row.photo) ? null : () => PlayerPhoto.Load(row.photo)), rank = row.rank > 0 ? row.rank : null, score = row.score, metadata = valid ? metadata : null, invalidMetadata = !string.IsNullOrEmpty(row.tag) && !valid };
-            }
+
         }
     }
 }

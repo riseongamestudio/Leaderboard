@@ -24,31 +24,33 @@ namespace RiseOn.Leaderboard.Tests {
                 }
                 CompleteRows();
             } finally { UnityEngine.Object.DestroyImmediate(settings); }
-        }
-        private static void CompleteRows() {
-            var settings = ScriptableObject.CreateInstance<LeaderboardSettings>();
-            var catalog = AssetDatabase.LoadAssetAtPath<LeaderboardCatalog>(LeaderboardArtifacts.CatalogPath); var created = catalog == null;
-            var previous = catalog == null ? null : EditorJsonUtility.ToJson(catalog);
-            using var outputs = new GeneratedFiles(LeaderboardArtifacts.Output, LeaderboardArtifacts.Input);
-            try {
-                settings.boards.Add(new BoardDefinition { symbol = "Points", scoreType = "PointsScore", androidId = "fixture.points", iosId = "fixture.points" });
-                var resolved = LeaderboardArtifacts.Resolve(settings); settings.fingerprint = LeaderboardArtifacts.Fingerprint(resolved);
-                if (created) { catalog = ScriptableObject.CreateInstance<LeaderboardCatalog>(); Directory.CreateDirectory(Path.GetDirectoryName(LeaderboardArtifacts.CatalogPath)); AssetDatabase.CreateAsset(catalog, LeaderboardArtifacts.CatalogPath); }
-                catalog.boards = resolved.boards; catalog.fingerprint = settings.fingerprint;
-                Directory.CreateDirectory(Path.GetDirectoryName(LeaderboardArtifacts.Output)); File.WriteAllText(LeaderboardArtifacts.Output, LeaderboardArtifacts.Code(resolved), System.Text.Encoding.UTF8); File.WriteAllText(LeaderboardArtifacts.Input, JsonUtility.ToJson(resolved, true));
-                using var google = new GoogleSetupScope();
-                foreach (var type in new[] { DebugBuildType.Final, DebugBuildType.Tester, DebugBuildType.Marketing }) using (new RequestScope(type)) {
-                    Assert.That(LeaderboardArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.False, "complete/" + type);
-                    settings.fingerprint = "stale";
-                    Assert.That(LeaderboardArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "stale/" + type);
-                    settings.fingerprint = catalog.fingerprint;
+
+            static void CompleteRows() {
+                var settings = ScriptableObject.CreateInstance<LeaderboardSettings>();
+                var catalog = AssetDatabase.LoadAssetAtPath<LeaderboardCatalog>(LeaderboardArtifacts.CatalogPath); var created = catalog == null;
+                var previous = catalog == null ? null : EditorJsonUtility.ToJson(catalog);
+                using var outputs = new GeneratedFiles(LeaderboardArtifacts.Output, LeaderboardArtifacts.Input);
+                try {
+                    settings.boards.Add(new BoardDefinition { symbol = "Points", scoreType = "PointsScore", androidId = "fixture.points", iosId = "fixture.points" });
+                    var resolved = LeaderboardArtifacts.Resolve(settings); settings.fingerprint = LeaderboardArtifacts.Fingerprint(resolved);
+                    if (created) { catalog = ScriptableObject.CreateInstance<LeaderboardCatalog>(); Directory.CreateDirectory(Path.GetDirectoryName(LeaderboardArtifacts.CatalogPath)); AssetDatabase.CreateAsset(catalog, LeaderboardArtifacts.CatalogPath); }
+                    catalog.boards = resolved.boards; catalog.fingerprint = settings.fingerprint;
+                    Directory.CreateDirectory(Path.GetDirectoryName(LeaderboardArtifacts.Output)); File.WriteAllText(LeaderboardArtifacts.Output, LeaderboardArtifacts.Code(resolved), System.Text.Encoding.UTF8); File.WriteAllText(LeaderboardArtifacts.Input, JsonUtility.ToJson(resolved, true));
+                    using var google = new GoogleSetupScope();
+                    foreach (var type in new[] { DebugBuildType.Final, DebugBuildType.Tester, DebugBuildType.Marketing }) using (new RequestScope(type)) {
+                        Assert.That(LeaderboardArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.False, "complete/" + type);
+                        settings.fingerprint = "stale";
+                        Assert.That(LeaderboardArtifacts.Issues(BuildTarget.Android, settings, true).Any(issue => issue.Blocking), Is.True, "stale/" + type);
+                        settings.fingerprint = catalog.fingerprint;
+                    }
+                } finally {
+                    outputs.Dispose();
+                    if (created) AssetDatabase.DeleteAsset(LeaderboardArtifacts.CatalogPath); else EditorJsonUtility.FromJsonOverwrite(previous, catalog);
+                    UnityEngine.Object.DestroyImmediate(settings);
                 }
-            } finally {
-                outputs.Dispose();
-                if (created) AssetDatabase.DeleteAsset(LeaderboardArtifacts.CatalogPath); else EditorJsonUtility.FromJsonOverwrite(previous, catalog);
-                UnityEngine.Object.DestroyImmediate(settings);
             }
         }
+
         private sealed class GoogleSetupScope : IDisposable {
             private readonly Type type = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType("GooglePlayGames.PlayGamesSettings")).First(value => value != null);
             private readonly FieldInfo field;

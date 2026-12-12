@@ -6,6 +6,6 @@ Use integer units such as milliseconds. A field digit is x-min when its directio
 
 Check row.Flags before reading Score. Invalid encoding retains raw/rank without inventing a decoded score. Positive nullable metadata does not affect sorting and may not update when the server retains an older best.
 
-Merge pages by board/player identity, updating repeated rows with newer data. Rank comes from the platform. Discard retained data on invalidation; pages/cursors are not persistent snapshots.
+Merge pages by board/player identity, updating repeated rows with newer data. Rank comes from the platform. Remove retained data on invalidation; pages/cursors are not persistent snapshots.
 
 See the [main README](../../README.md).

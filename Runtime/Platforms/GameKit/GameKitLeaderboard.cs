@@ -62,21 +62,23 @@ namespace RiseOn.Leaderboard {
                 } finally { response.LocalPlayerEntry?.Dispose(); response.Entries?.Dispose(); }
             } catch (Exception error) { return new(Error(error, "Load")); }
             static void Dispose(GKLeaderboardLoadEntriesResponse response) { if (response.Entries != null) { foreach (var entry in response.Entries) entry.Dispose(); response.Entries.Dispose(); } response.LocalPlayerEntry?.Dispose(); }
-        }
-        private static async Task<NativeRow> Copy(GKLeaderboard.Entry entry, long owner) {
-            RequireOwner(owner);
-            using var player = entry.Player;
-            AuthPlayer managed = null;
-            if (player != null) {
-                RiseOn.Auth.AuthResult<AuthPhoto> photo; Texture2D texture = null;
-                try { texture = await player.LoadPhoto(GKPlayer.PhotoSize.Normal); photo = RiseOn.Auth.AuthResult<AuthPhoto>.Success(texture == null ? null : new AuthPhoto(texture.EncodeToPNG())); }
-                catch (GameKitException error) { photo = RiseOn.Auth.AuthResult<AuthPhoto>.Failure(new(AuthCode.PhotoFailed, "LoadPhoto", AuthPlatform.IOS, error.NSError.LocalizedDescription, error.NSError.Domain, error.NSError.Code.ToString(CultureInfo.InvariantCulture))); }
-                finally { if (texture != null) UnityEngine.Object.Destroy(texture); }
-                managed = AuthPlayer.FromPlatformId(AuthPlatform.IOS, player.GamePlayerId, AuthSdk.State.Generation, player.DisplayName, () => Task.FromResult(photo));
+
+            static async Task<NativeRow> Copy(GKLeaderboard.Entry entry, long owner) {
+                RequireOwner(owner);
+                using var player = entry.Player;
+                AuthPlayer managed = null;
+                if (player != null) {
+                    RiseOn.Auth.AuthResult<AuthPhoto> photo; Texture2D texture = null;
+                    try { texture = await player.LoadPhoto(GKPlayer.PhotoSize.Normal); photo = RiseOn.Auth.AuthResult<AuthPhoto>.Success(texture == null ? null : new AuthPhoto(texture.EncodeToPNG())); }
+                    catch (GameKitException error) { photo = RiseOn.Auth.AuthResult<AuthPhoto>.Failure(new(AuthCode.PhotoFailed, "LoadPhoto", AuthPlatform.IOS, error.NSError.LocalizedDescription, error.NSError.Domain, error.NSError.Code.ToString(CultureInfo.InvariantCulture))); }
+                    finally { if (texture != null) UnityEngine.Object.Destroy(texture); }
+                    managed = AuthPlayer.FromPlatformId(AuthPlatform.IOS, player.GamePlayerId, AuthSdk.State.Generation, player.DisplayName, () => Task.FromResult(photo));
+                }
+                var context = entry.Context;
+                return new NativeRow { player = managed, rank = entry.Rank > 0 ? entry.Rank : null, score = entry.Score, metadata = context is > 0 and <= int.MaxValue ? checked((int)context) : null, invalidMetadata = context is < 0 or > int.MaxValue };
             }
-            var context = entry.Context;
-            return new NativeRow { player = managed, rank = entry.Rank > 0 ? entry.Rank : null, score = entry.Score, metadata = context is > 0 and <= int.MaxValue ? checked((int)context) : null, invalidMetadata = context is < 0 or > int.MaxValue };
         }
+
         public async Task<LeaderboardResult> Show(BoardDefinition definition, BoardQuery query) {
             if (showing) return LeaderboardResult.Fail(LeaderboardCode.Busy, "Show"); showing = true;
             try {
