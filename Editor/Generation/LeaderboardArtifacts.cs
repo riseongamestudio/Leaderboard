@@ -41,7 +41,7 @@ namespace RiseOn.Leaderboard.Editor {
         internal static List<SettingsIssue> Issues(BuildTarget target, LeaderboardSettings settings, bool building) {
             var issues = new List<SettingsIssue>();
             var loadedSettings = settings;
-            if (loadedSettings != null && AssetDatabase.Contains(loadedSettings) && AssetDatabase.GetAssetPath(loadedSettings) != "Assets/RiseOn/Leaderboard/Resources/RiseOnLeaderboardSettings.asset")
+            if (loadedSettings != null && AssetDatabase.Contains(loadedSettings) && AssetDatabase.GetAssetPath(loadedSettings) is not SettingsPath)
                 issues.Add(SettingsIssue.Info("Move the settings asset in the Project window to Assets/RiseOn/Leaderboard/Resources, keeping its .meta. Opening settings never moves assets.", "Select settings asset", () => EditorGUIUtility.PingObject(loadedSettings)));
             if (target is not BuildTarget.Android and not BuildTarget.iOS) return issues;
             if (settings == null && File.Exists(SettingsPath)) { issues.Add(new(target, true, "Cannot load the Leaderboard settings asset. Repair or restore it before building.", "Select settings", () => UnityEditor.Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(SettingsPath))); return issues; }

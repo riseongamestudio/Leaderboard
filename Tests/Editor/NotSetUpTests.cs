@@ -16,7 +16,7 @@ namespace RiseOn.Leaderboard.Tests {
                 settings.boards.Add(new BoardDefinition { androidId = "started", guid = "invalid" });
                 foreach (var type in new[] { DebugBuildType.Final, DebugBuildType.Tester, DebugBuildType.Marketing }) using (new RequestScope(type)) {
                     var absent = LeaderboardArtifacts.Issues(BuildTarget.Android, null, true);
-                    Assert.That(absent.Any(issue => issue.Blocking), Is.EqualTo(type == DebugBuildType.Final), "absent/" + type);
+                    Assert.That(absent.Any(issue => issue.Blocking), Is.EqualTo(type is DebugBuildType.Final), "absent/" + type);
                     Assert.That(absent.Count(issue => issue.Message.Contains(": Not set up.")), Is.EqualTo(1));
                     var partial = LeaderboardArtifacts.Issues(BuildTarget.Android, settings, true);
                     Assert.That(partial.Any(issue => issue.Blocking), Is.True, "incomplete/" + type);
