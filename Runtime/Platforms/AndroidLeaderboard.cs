@@ -7,9 +7,10 @@ using RiseOn.Auth;
 using UnityEngine;
 namespace RiseOn.Leaderboard {
     internal sealed class AndroidLeaderboard : ILeaderboardPlatform {
-        private readonly AndroidJavaObject bridge;
+        private AndroidJavaObject bridge;
         private bool disposed;
-        internal AndroidLeaderboard() {
+        private void Open() {
+            if (bridge != null) return;
             using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
             using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
             bridge = new AndroidJavaObject("com.riseon.leaderboard.LeaderboardBridge", activity);
@@ -24,13 +25,13 @@ namespace RiseOn.Leaderboard {
         public async Task<LeaderboardResult> RequestFriendsAccess() { return (await Call("requestFriends")).Status; }
         private Task<LeaderboardResult<NativePage>> Call(string method, params object[] args) {
             var completion = new TaskCompletionSource<LeaderboardResult<NativePage>>();
-            try { bridge.Call(method, args.Concat(new object[] { new Callback(completion, method) }).ToArray()); }
+            try { Open(); bridge.Call(method, args.Concat(new object[] { new Callback(completion, method) }).ToArray()); }
             catch (Exception error) { completion.TrySetResult(new(LeaderboardResult.Fail(LeaderboardCode.Unavailable, method, error.Message, error.GetType().FullName))); }
             return completion.Task;
         }
-        public void Release(object continuation) { if (!disposed && continuation is long id) bridge.Call("release", id); }
-        public void Invalidate() { if (!disposed) bridge.Call("invalidate"); }
-        public void Dispose() { if (disposed) return; Invalidate(); disposed = true; bridge.Dispose(); }
+        public void Release(object continuation) { if (!disposed && bridge != null && continuation is long id) bridge.Call("release", id); }
+        public void Invalidate() { if (!disposed && bridge != null) bridge.Call("invalidate"); }
+        public void Dispose() { if (disposed) return; Invalidate(); disposed = true; bridge?.Dispose(); }
         [Serializable] private sealed class Reply { public string code, domain, vendorCode, message; public Row[] rows; public Row own; public long next; public bool stale; }
         [Serializable] private sealed class Row { public string id, name, photo, tag; public long rank, score; }
         private sealed class Callback : AndroidJavaProxy {

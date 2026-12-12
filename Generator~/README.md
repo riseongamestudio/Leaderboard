@@ -1,7 +1,7 @@
-# Analyzer cho người bảo trì
+# Analyzer maintenance
 
-Người bảo trì dùng .NET SDK 9.0.321, Roslyn 4.3.1 và restore locked-mode. Người bảo trì chạy Tests/AnalyzerChecks.csproj, build Release RiseOn.Leaderboard.Generator.csproj rồi chép DLL sang Runtime/Analyzers/RiseOnLeaderboardGenerator.dll; giữ meta label RoslynAnalyzer. DLL không phải runtime reference.
+Maintainers use .NET SDK 9.0.321, Roslyn 4.3.1, and locked-mode restore. Run Tests/AnalyzerChecks.csproj, build RiseOn.Leaderboard.Generator.csproj in Release, and copy the DLL to Runtime/Analyzers/RiseOnLeaderboardGenerator.dll. Preserve the RoslynAnalyzer label; it is not a runtime reference.
 
-Người bảo trì giữ scope assembly reference RiseOn.Leaderboard và exemptions bằng assembly identity. ROLB001 kiểm direct platform API, aliases/method groups/pragma, JNI method constants và resolution callback có nguồn Task query Friends trong cùng method. Analyzer không suy toàn bộ data flow liên hàm hoặc code Java/Swift. Auth/list friends/save/achievement không thuộc rule này.
+ROLB001 requires a RiseOn.Leaderboard assembly reference and exempts exact assembly identities. It covers direct platform APIs, aliases/method groups/pragmas, constant JNI method names, and resolution callbacks sourced from a Friends Task query in the same method. It does not infer every interprocedural flow or inspect arbitrary Java/Swift. Auth, friends lists, saves, and achievements are outside this rule.
 
-Người bảo trì giữ codegen catalog ở Editor explicit **Apply catalog and outputs**; pack không emit hoặc sửa code game từ analyzer. Người bảo trì đọc [tests](../Tests/README.md) trước khi đổi rule.
+Catalog generation belongs to the explicit Editor **Apply catalog and outputs** action. The analyzer never emits or edits game source. Read the [tests](../Tests/README.md) before changing rules.

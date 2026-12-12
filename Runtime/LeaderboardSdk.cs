@@ -11,6 +11,7 @@ namespace RiseOn.Leaderboard {
         private static readonly LeaderboardBootStep boot = new();
         private static ILeaderboardPlatform provider;
         private static bool stopping;
+        private static bool notSetUpReported;
         private static IDisposable subscription;
         private static LeaderboardCatalog catalog;
         private static long generation, epoch, friendsVersion;
@@ -31,7 +32,7 @@ namespace RiseOn.Leaderboard {
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
         private static void Capture() { LeaderboardThread.Capture(); }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void Reset() { stopping = false; provider = null; catalog = null; subscription = null; host = null; friendsExpires = null; continuations.Clear(); queries.Clear(); invalidated.Clear(); pending.Clear(); epoch++; LastResult = null; }
+        private static void Reset() { stopping = false; notSetUpReported = false; provider = null; catalog = null; subscription = null; host = null; friendsExpires = null; continuations.Clear(); queries.Clear(); invalidated.Clear(); pending.Clear(); epoch++; LastResult = null; }
         internal static LeaderboardResult Initialize(LeaderboardCatalog input = null, ILeaderboardPlatform adapter = null) {
             if (provider != null) return new(LeaderboardCode.Success, "Boot", AuthSdk.State.Platform);
             if (AuthSdk.State.Status is AuthStatus.NotStarted) throw new InvalidOperationException("Run AuthSdk.Boot before LeaderboardSdk.Boot.");
@@ -40,6 +41,10 @@ namespace RiseOn.Leaderboard {
             if (catalog != null) {
                 var seen = new HashSet<string>();
                 foreach (var board in catalog.boards) { board.Validate(); if (!seen.Add(board.guid)) throw new InvalidOperationException("Duplicate board GUID."); }
+            }
+            if (!Application.isEditor && AuthSdk.State.Platform is AuthPlatform.Android or AuthPlatform.IOS && !HasPlatformMapping(AuthSdk.State.Platform) && !notSetUpReported) {
+                notSetUpReported = true;
+                if (AuthSdk.State.Status is not AuthStatus.LocalOnly || AuthSdk.State.Error?.Code is not AuthCode.Configuration) UnityEngine.Debug.LogWarning("RiseOn Leaderboard: Leaderboards are not set up in this build; score submission and native leaderboard UI are unavailable.");
             }
             provider = adapter ?? Create(); generation = AuthSdk.State.Generation;
             if (Application.isPlaying) { var owner = new GameObject("RiseOn Leaderboard"); UnityEngine.Object.DontDestroyOnLoad(owner); host = owner.AddComponent<LeaderboardHost>(); }
@@ -180,11 +185,19 @@ namespace RiseOn.Leaderboard {
             var state = AuthSdk.State;
             if (state.Platform is AuthPlatform.Unsupported) return LeaderboardResult.Fail(LeaderboardCode.Unsupported, operation);
             if (state.Status is not AuthStatus.SignedIn) return LeaderboardResult.Fail(LeaderboardCode.NotAuthenticated, operation);
+            if (!Application.isEditor && !HasPlatformMapping(state.Platform)) return LeaderboardResult.Fail(LeaderboardCode.Unavailable, operation, "Leaderboards are not set up in this build.");
             var result = await AuthSdk.ValidateSessionAsync(state.Generation, token);
             if (!result.Succeeded || AuthSdk.State.Status is not AuthStatus.SignedIn || state.Generation != AuthSdk.State.Generation) {
                 return LeaderboardResult.Fail(result.Error?.Code is AuthCode.Canceled ? LeaderboardCode.Canceled : LeaderboardCode.NotAuthenticated, operation, result.Error?.Message, result.Error?.VendorDomain, result.Error?.VendorCode);
             }
             return new(LeaderboardCode.Success, operation, state.Platform);
+        }
+        private static bool HasPlatformMapping(AuthPlatform platform) {
+            return catalog != null && catalog.boards.Any(board => platform switch {
+                AuthPlatform.Android => !string.IsNullOrWhiteSpace(board.AndroidId),
+                AuthPlatform.IOS => !string.IsNullOrWhiteSpace(board.iosId),
+                _ => false
+            });
         }
         private static async Task<LeaderboardResult> Await(Task<LeaderboardResult> task, long owner, long version, string operation, CancellationToken token, bool submit = false) {
             var safe = Safe(task, operation); pending.Add(safe);

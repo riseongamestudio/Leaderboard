@@ -1,19 +1,19 @@
-# Hướng dẫn cho người bảo trì
+# Contributing to Leaderboard
 
-Người bảo trì đọc README và Tests/README trước khi đổi API. Người bảo trì giữ ranh giới Leaderboard → Auth; pack không authenticate, phát thưởng, ghi Data hoặc tải friend list.
+Read the README and Tests/README before changing APIs. Preserve the Leaderboard-to-Auth dependency: this pack does not authenticate, grant rewards, write Data, or load friends lists.
 
-Người bảo trì giữ C# BOM + CRLF, không newline cuối; code/comment dùng American English. Người bảo trì gate mọi asmdef bằng ODIN_INSPECTOR, trừ Requirements độc lập Editor-only, không engine/reference và autoReferenced=false.
+C# uses BOM, CRLF, no final newline, and American English comments. Gate every asmdef with ODIN_INSPECTOR except the independent Editor-only Requirements assembly, which has no engine/reference dependencies and autoReferenced=false.
 
-Người bảo trì đọc [BootStep](Runtime/Boot/LeaderboardBootStep.cs) và [settings](Runtime/Settings/LeaderboardSettings.cs) khi đổi boot. Leaderboard khai stage Prepare và Requires(AuthSdk.Boot); LocalOnly chỉ chuẩn bị provider, không cho dispatch dịch vụ. Người bảo trì không init từ getter hoặc thêm auth listener.
+Read [BootStep](Runtime/Boot/LeaderboardBootStep.cs) and [settings](Runtime/Settings/LeaderboardSettings.cs) before changing startup. The Prepare stage requires AuthSdk.Boot. LocalOnly prepares an adapter without dispatching services. Never initialize from getters or add another authentication listener.
 
-Người bảo trì giữ checked integer encoding, definition/resource ownership sau **Apply catalog and outputs**, native rank nullable và cursor account/query/time/occurrence. Người bảo trì dùng Utils CodeRename và supplement Roslyn; không thêm alias hoặc text replacement cho game.
+Keep checked integer encoding, applied definition/resource ownership, nullable native rank, and account/query/time/occurrence-bound cursors. Use shared Utils CodeRename and Roslyn analysis, without aliases or textual game-source replacement.
 
-Người bảo trì giữ vendor baseline và provenance. Android Task callbacks không gắn lifecycle Activity để UI/pause không làm mất completion/cleanup. Game Center class bridge và framework link thuộc pack; vendor SDK giữ nguyên source/GUID/license. Người bảo trì không đọc credential, keychain hoặc sửa console từ công cụ này.
+Preserve vendor baselines and provenance. Android Task callbacks do not bind completion to Activity lifetime, so pause/UI cannot lose cleanup. This pack owns the Game Center class bridge and framework link. Vendor source/GUIDs/licenses remain unchanged. Tools do not read credentials/keychains or alter consoles.
 
-Người kiểm chạy batchmode trên project dùng một lần; native build helper thay cấu hình probe, không chạy trên game. Người kiểm tách compile/link, runtime LocalOnly và SignedIn service evidence. Ảnh settings chạy trên desktop ẩn, không mở cửa sổ trên desktop người dùng.
+Use disposable projects in batchmode. Native build helpers modify probe configuration and must never run on games. Distinguish compile/link, LocalOnly runtime, and SignedIn service evidence. Run settings captures on a hidden desktop.
 
-Người bảo trì chạy tooling được pin trong riseon-tooling.json, analyzer checks, EditMode/PlayMode, Player scripts Android/iOS và negative Odin gate. Người bảo trì giữ báo cáo/log ngoài repo và ghi thay đổi vào CHANGELOG [Unreleased]. Người phát hành cần quyền riêng cho push/tag/registry và phải có console/account/signing phù hợp để nghiệm thu native service.
-Người bảo trì đối chiếu [chuẩn tooling được pin](https://github.com/riseongamestudio/upm/blob/f2dcb42dfeb35108ad7bb104513df4f76eb5b317/CONTRIBUTING.md) khi cập nhật launcher hoặc workflow.
+Use the tooling pinned in riseon-tooling.json for analyzer, EditMode/PlayMode, Android/iOS Player compilation, and the negative Odin gate. Keep reports/logs outside the repository and document changes in CHANGELOG. Publishing requires separate push/tag/registry authorization and appropriate console/account/signing evidence.
 
+Follow the [pinned tooling contract](https://github.com/riseongamestudio/upm/blob/d4a92b56619ddc7a8a123cd7ab482547fb8abc23/CONTRIBUTING.md) when updating launchers/workflows.
 
-Người kiểm chạy contract checks bằng .NET SDK 9.0.321 từ repo Auth: `dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release -- <Auth> <Friends> <Leaderboard>`. Roslyn kiểm nguồn tên thao tác trên toàn source C# và tài liệu; mutation checks đưa lỗi vào file mới để kiểm bộ chặn. Người bảo trì sửa tên trong LeaderboardActions và cập nhật tài liệu cùng lượt.
+With .NET SDK 9.0.321, run action contracts from Auth: `dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release -- <Auth> <Friends> <Leaderboard>`. Roslyn checks action-name sources across C# and documentation; mutation checks insert defects into new files. Update LeaderboardActions and documentation together.

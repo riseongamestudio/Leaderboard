@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using Microsoft.CSharp;
+using RiseOn.Auth.Editor;
 using RiseOn.Utils.Editor;
 using UnityEditor;
 using UnityEditor.Build;
@@ -20,8 +21,10 @@ namespace RiseOn.Leaderboard.Editor {
         public int callbackOrder => 10;
         private static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom) { Changed?.Invoke(); }
         public void OnPreprocessBuild(BuildReport report) {
-            var errors = Issues(report.summary.platform).Where(issue => issue.Blocking).Select(issue => issue.Message).ToArray();
+            var issues = Issues(report.summary.platform, true);
+            var errors = issues.Where(issue => issue.Blocking).Select(issue => issue.Message).ToArray();
             if (errors.Length > 0) throw new BuildFailedException("RiseOn Leaderboard: " + string.Join("\n", errors));
+            foreach (var warning in issues.Where(value => value.Message.Contains(": Not set up."))) UnityEngine.Debug.LogWarning(warning.Message);
         }
         internal static void Create() {
             if (LeaderboardSettings.Load() != null) return;
@@ -29,21 +32,34 @@ namespace RiseOn.Leaderboard.Editor {
             var settings = ScriptableObject.CreateInstance<LeaderboardSettings>();
             AssetDatabase.CreateAsset(settings, SettingsPath); Undo.RegisterCreatedObjectUndo(settings, "Create Leaderboard settings"); AssetDatabase.SaveAssetIfDirty(settings);
         }
-        internal static List<SettingsIssue> Issues(BuildTarget target) {
-            var issues = new List<SettingsIssue>(); var settings = LeaderboardSettings.Load();
+        internal static bool NotSetUp(LeaderboardSettings settings, BuildTarget target) {
+            return settings == null || !settings.boards.Any(board => target is BuildTarget.Android
+                ? !string.IsNullOrWhiteSpace(board.androidId) || !string.IsNullOrWhiteSpace(board.androidSourceGuid) || !string.IsNullOrWhiteSpace(board.androidSourceSymbol) || !string.IsNullOrWhiteSpace(board.resolvedAndroidId)
+                : !string.IsNullOrWhiteSpace(board.iosId));
+        }
+        internal static List<SettingsIssue> Issues(BuildTarget target, bool building = false) { return Issues(target, LeaderboardSettings.Load(), building); }
+        internal static List<SettingsIssue> Issues(BuildTarget target, LeaderboardSettings settings, bool building) {
+            var issues = new List<SettingsIssue>();
             var loadedSettings = settings;
             if (loadedSettings != null && AssetDatabase.Contains(loadedSettings) && AssetDatabase.GetAssetPath(loadedSettings) != "Assets/RiseOn/Leaderboard/Resources/RiseOnLeaderboardSettings.asset")
                 issues.Add(SettingsIssue.Info("Move the settings asset in the Project window to Assets/RiseOn/Leaderboard/Resources, keeping its .meta. Opening settings never moves assets.", "Select settings asset", () => EditorGUIUtility.PingObject(loadedSettings)));
-            if (settings == null) { issues.Add(SettingsIssue.Info("An empty leaderboard catalog is valid. Create settings to add boards.", "Create settings", Create)); return issues; }
             if (target is not BuildTarget.Android and not BuildTarget.iOS) return issues;
+            if (settings == null && File.Exists(SettingsPath)) { issues.Add(new(target, true, "Cannot load the Leaderboard settings asset. Repair or restore it before building.", "Select settings", () => UnityEditor.Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(SettingsPath))); return issues; }
+            var notSetUp = NotSetUp(settings, target);
+            if (notSetUp) {
+                var message = $"Leaderboard ({target}): Not set up. This build has no platform leaderboards, score submission, or native leaderboard UI. Create boards and enter platform IDs to set it up.";
+                issues.Add(building ? new(target, !AuthBuild.AllowsNotSetUp, message, "Set up boards", settings == null ? Create : LeaderboardSettingsProvider.Open) : SettingsIssue.Info(message, "Set up boards", settings == null ? Create : LeaderboardSettingsProvider.Open));
+                if ((settings == null || settings.boards.Count is 0 && string.IsNullOrEmpty(settings.fingerprint) && string.IsNullOrEmpty(settings.appliedDraft)) && !File.Exists(Output) && !File.Exists(Input) && !File.Exists(CatalogPath)) return issues;
+            } else if (target is BuildTarget.Android && AuthBuild.IsGooglePlayGamesNotSetUp) issues.Add(new(target, true, "Leaderboard mappings exist but Google Play Games is not set up. Complete Google setup before building.", "Open Auth setup", () => SettingsService.OpenProjectSettings("Project/RiseOn/Auth")));
             try {
+                if (settings == null) throw new InvalidOperationException("The leaderboard settings are missing but catalog artifacts remain. Restore the settings and Apply.");
                 Validate(settings); var resolved = Resolve(settings);
                 if (settings.fingerprint != Fingerprint(resolved) || !File.Exists(Output) || File.ReadAllText(Output, Encoding.UTF8) != Code(resolved) || !File.Exists(Input) || File.ReadAllText(Input) != JsonUtility.ToJson(resolved, true)) throw new InvalidOperationException("Catalog output is missing or stale. Review the draft and choose " + LeaderboardActions.ApplyCatalog + ".");
                 var catalog = AssetDatabase.LoadAssetAtPath<LeaderboardCatalog>(CatalogPath);
                 if (catalog == null || catalog.fingerprint != settings.fingerprint || JsonUtility.ToJson(new CatalogInput { boards = catalog.boards }) != JsonUtility.ToJson(resolved)) throw new InvalidOperationException("The runtime catalog is missing or stale. Choose " + LeaderboardActions.ApplyCatalog + " for the reviewed settings.");
                 foreach (var board in resolved.boards) {
-                    if (target is BuildTarget.Android && string.IsNullOrWhiteSpace(board.AndroidId)) throw new InvalidOperationException(board.symbol + ": Android ID is missing.");
-                    if (target is BuildTarget.iOS && string.IsNullOrWhiteSpace(board.iosId)) throw new InvalidOperationException(board.symbol + ": iOS ID is missing.");
+                    if (!notSetUp && target is BuildTarget.Android && string.IsNullOrWhiteSpace(board.AndroidId)) throw new InvalidOperationException(board.symbol + ": Android ID is missing.");
+                    if (!notSetUp && target is BuildTarget.iOS && string.IsNullOrWhiteSpace(board.iosId)) throw new InvalidOperationException(board.symbol + ": iOS ID is missing.");
                 }
             } catch (Exception error) { issues.Add(new(target, true, error.Message, "Open boards", LeaderboardSettingsProvider.Open)); }
             return issues;

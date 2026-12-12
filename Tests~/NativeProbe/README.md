@@ -1,5 +1,5 @@
-# Probe native cho người kiểm
+# Native probe for reviewers
 
-Người kiểm chép LeaderboardNativeProbe.cs vào Assets của project dùng một lần trước khi chạy LeaderboardEvidence.BuildAndroid/BuildIOS. Probe chạy Auth Boot, Leaderboard Boot và các nhánh NotAuthenticated; không đăng nhập tài khoản hoặc submit khi LocalOnly. AppId 1 trong helper build là dữ liệu probe, không phải console game thật.
+Copy LeaderboardNativeProbe.cs into Assets in a disposable project before running LeaderboardEvidence.BuildAndroid/BuildIOS. The probe executes Auth Boot, Leaderboard Boot, and NotAuthenticated paths. It does not sign into an account or submit while LocalOnly. The historical helper uses AppId 1 as a probe fixture, not a real game console configuration. For the supported unconfigured path, use the vendor default through DebugBuild.BuildPlayer without inventing an ID.
 
-Người kiểm giữ log LB_NATIVE_START/LB_NATIVE_READY và trạng thái runtime; marker không xác nhận SignedIn, resource ID, classic submit, pagination hay consent thật. Người kiểm đọc Tests/README.md và Runtime/Platforms/README.md để đối chiếu giới hạn bằng chứng.
+Retain LB_NATIVE_START/LB_NATIVE_READY and runtime state. Markers do not certify SignedIn, resource IDs, classic submission, pagination, or real consent. See Tests/README.md and Runtime/Platforms/README.md for evidence limits.
