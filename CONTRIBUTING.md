@@ -2,7 +2,7 @@
 
 Read the README and Tests/README before changing APIs. Preserve the Leaderboard-to-Auth dependency: this pack does not authenticate, grant rewards, write Data, or load friends lists.
 
-C# uses BOM, CRLF, no final newline, and American English comments. Gate every asmdef with ODIN_INSPECTOR_4_1_4_1 except the independent Editor-only Requirements assembly, which has no engine/reference dependencies and autoReferenced=false.
+C# uses BOM, CRLF, no final newline, and American English comments. Gate every asmdef with ODIN_INSPECTOR_4_1 except the independent Editor-only Requirements assembly, which has no engine/reference dependencies and autoReferenced=false.
 
 Read [BootStep](Runtime/Boot/LeaderboardBootStep.cs) and [settings](Runtime/Settings/LeaderboardSettings.cs) before changing startup. The Prepare stage requires AuthSdk.Boot. LocalOnly prepares an adapter without dispatching services. Never initialize from getters or add another authentication listener.
 
