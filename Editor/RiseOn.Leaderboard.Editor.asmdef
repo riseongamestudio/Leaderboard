@@ -4,14 +4,14 @@
   "references": [
     "RiseOn.Leaderboard",
     "RiseOn.Auth",
-    "RiseOn.Bootstrapper",
-    "RiseOn.Utils.Editor",
+    "RiseOn.Bootstrap",
+    "RiseOn.Core.Editor",
     "RiseOn.Auth.Editor"
   ],
   "includePlatforms": [
     "Editor"
   ],
   "defineConstraints": [
-    "ODIN_INSPECTOR"
+    "ODIN_INSPECTOR_4"
   ]
 }
