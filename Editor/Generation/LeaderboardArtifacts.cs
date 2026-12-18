@@ -6,7 +6,7 @@ using System.Reflection;
 using System.Text;
 using Microsoft.CSharp;
 using RiseOn.Auth.Editor;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -26,11 +26,16 @@ namespace RiseOn.Leaderboard.Editor {
             if (errors.Length > 0) throw new BuildFailedException("RiseOn Leaderboard: " + string.Join("\n", errors));
             foreach (var warning in issues.Where(value => value.Message.Contains(": Not set up."))) UnityEngine.Debug.LogWarning(warning.Message);
         }
-        internal static void Create() {
-            if (LeaderboardSettings.Load() != null) return;
+        internal static void Create() => Create(LeaderboardSettings.Load(), File.Exists, () => {
             Directory.CreateDirectory("Assets/RiseOn/Leaderboard/Resources"); AssetDatabase.Refresh();
+            // Refresh can import an existing file. A stale Create action must never replace it.
+            if (File.Exists(SettingsPath)) return;
             var settings = ScriptableObject.CreateInstance<LeaderboardSettings>();
             AssetDatabase.CreateAsset(settings, SettingsPath); Undo.RegisterCreatedObjectUndo(settings, "Create Leaderboard settings"); AssetDatabase.SaveAssetIfDirty(settings);
+        });
+        internal static void Create(LeaderboardSettings settings, Func<string, bool> fileExists, Action create) {
+            if (settings != null || fileExists(SettingsPath)) return;
+            create();
         }
         internal static bool NotSetUp(LeaderboardSettings settings, BuildTarget target) {
             return settings == null || !settings.boards.Any(board => target is BuildTarget.Android
@@ -38,19 +43,30 @@ namespace RiseOn.Leaderboard.Editor {
                 : !string.IsNullOrWhiteSpace(board.iosId));
         }
         internal static List<SettingsIssue> Issues(BuildTarget target, bool building = false) { return Issues(target, LeaderboardSettings.Load(), building); }
-        internal static List<SettingsIssue> Issues(BuildTarget target, LeaderboardSettings settings, bool building) {
+        internal static List<SettingsIssue> Issues(BuildTarget target, LeaderboardSettings settings, bool building,
+            Action<string, SettingsIssue> report = null, Func<string, bool> fileExists = null) {
+            fileExists ??= File.Exists;
             var issues = new List<SettingsIssue>();
+            void Add(string rule, SettingsIssue issue) {
+                issues.Add(issue);
+                report?.Invoke(rule, issue);
+            }
             var loadedSettings = settings;
             if (loadedSettings != null && AssetDatabase.Contains(loadedSettings) && AssetDatabase.GetAssetPath(loadedSettings) is not SettingsPath)
-                issues.Add(SettingsIssue.Info("Move the settings asset in the Project window to Assets/RiseOn/Leaderboard/Resources, keeping its .meta. Opening settings never moves assets.", "Select settings asset", () => EditorGUIUtility.PingObject(loadedSettings)));
-            if (target is not BuildTarget.Android and not BuildTarget.iOS) return issues;
-            if (settings == null && File.Exists(SettingsPath)) { issues.Add(new(target, true, "Cannot load the Leaderboard settings asset. Repair or restore it before building.", "Select settings", () => UnityEditor.Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(SettingsPath))); return issues; }
+                Add("location", SettingsIssue.Info("Move the settings asset in the Project window to Assets/RiseOn/Leaderboard/Resources, keeping its .meta. Opening settings never moves assets.", "Select settings asset", () => EditorGUIUtility.PingObject(loadedSettings)));
+            var mobile = target is BuildTarget.Android or BuildTarget.iOS;
+            if (settings == null && fileExists(SettingsPath)) { Add("unreadable", new(target, mobile, "Cannot load the Leaderboard settings asset. Repair or restore it before building.", "Select settings", () => UnityEditor.Selection.activeObject = AssetDatabase.LoadMainAssetAtPath(SettingsPath))); return issues; }
+            if (!mobile) {
+                if (settings == null)
+                    Add("missing-editor-catalog", SettingsIssue.Info("Create a leaderboard catalog to configure Android and iOS boards. Native leaderboard services are unavailable on this build target.", "Create settings", Create));
+                return issues;
+            }
             var notSetUp = NotSetUp(settings, target);
             if (notSetUp) {
                 var message = $"Leaderboard ({target}): Not set up. This build has no platform leaderboards, score submission, or native leaderboard UI. Create boards and enter platform IDs to set it up.";
-                issues.Add(building ? new(target, !AuthBuild.AllowsNotSetUp, message, "Set up boards", settings == null ? Create : LeaderboardSettingsProvider.Open) : SettingsIssue.Info(message, "Set up boards", settings == null ? Create : LeaderboardSettingsProvider.Open));
+                Add("not-configured", building ? new(target, !AuthBuild.AllowsNotSetUp, message, "Set up boards", settings == null ? Create : LeaderboardSettingsProvider.Open) : SettingsIssue.Info(message, "Set up boards", settings == null ? Create : LeaderboardSettingsProvider.Open));
                 if ((settings == null || settings.boards.Count is 0 && string.IsNullOrEmpty(settings.fingerprint) && string.IsNullOrEmpty(settings.appliedDraft)) && !File.Exists(Output) && !File.Exists(Input) && !File.Exists(CatalogPath)) return issues;
-            } else if (target is BuildTarget.Android && AuthBuild.IsGooglePlayGamesNotSetUp) issues.Add(new(target, true, "Leaderboard mappings exist but Google Play Games is not set up. Complete Google setup before building.", "Open Auth setup", () => SettingsService.OpenProjectSettings("Project/RiseOn/Auth")));
+            } else if (target is BuildTarget.Android && AuthBuild.IsGooglePlayGamesNotSetUp) Add("auth", new(target, true, "Leaderboard mappings exist but Google Play Games is not set up. Complete Google setup before building.", "Open Auth setup", () => SettingsService.OpenProjectSettings("Project/RiseOn/Auth")));
             try {
                 if (settings == null) throw new InvalidOperationException("The leaderboard settings are missing but catalog artifacts remain. Restore the settings and choose " + LeaderboardActions.ApplyCatalog + ".");
                 Validate(settings); var resolved = Resolve(settings);
@@ -61,7 +77,7 @@ namespace RiseOn.Leaderboard.Editor {
                     if (!notSetUp && target is BuildTarget.Android && string.IsNullOrWhiteSpace(board.AndroidId)) throw new InvalidOperationException(board.symbol + ": Android ID is missing.");
                     if (!notSetUp && target is BuildTarget.iOS && string.IsNullOrWhiteSpace(board.iosId)) throw new InvalidOperationException(board.symbol + ": iOS ID is missing.");
                 }
-            } catch (Exception error) { issues.Add(new(target, true, error.Message, "Open boards", LeaderboardSettingsProvider.Open)); }
+            } catch (Exception error) { Add("catalog", new(target, true, error.Message, "Open boards", LeaderboardSettingsProvider.Open)); }
             return issues;
         }
         internal static void Validate(LeaderboardSettings settings) {
@@ -165,7 +181,7 @@ namespace RiseOn.Leaderboard.Editor {
             } finally { AssetDatabase.StopAssetEditing(); AssetDatabase.Refresh(); }
         }
         internal static string Code(CatalogInput input) {
-            var text = new StringBuilder(LeaderboardActions.GeneratedHeader + "\n#if ODIN_INSPECTOR\nnamespace RiseOn.Leaderboard.Generated {\n");
+            var text = new StringBuilder(LeaderboardActions.GeneratedHeader + "\n#if ODIN_INSPECTOR_4\nnamespace RiseOn.Leaderboard.Generated {\n");
             foreach (var board in input.boards.Where(board => board.fields.Count is 2)) {
                 text.Append("    public readonly struct ").Append(board.scoreType).Append(" {\n");
                 foreach (var field in board.fields) text.Append("        public long ").Append(field.symbol).Append(" { get; }\n");

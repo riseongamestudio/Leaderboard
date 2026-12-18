@@ -14,7 +14,7 @@ namespace RiseOn.Leaderboard.Tests {
             try {
                 foreach (var target in new[] { BuildTarget.Android, BuildTarget.iOS }) {
                     var folder = Path.Combine(Output, target.ToString()); Directory.CreateDirectory(folder);
-                    var result = PlayerBuildInterface.CompilePlayerScripts(new ScriptCompilationSettings { target = target, group = BuildPipeline.GetBuildTargetGroup(target), extraScriptingDefines = new[] { "ODIN_INSPECTOR" } }, folder);
+                    var result = PlayerBuildInterface.CompilePlayerScripts(new ScriptCompilationSettings { target = target, group = BuildPipeline.GetBuildTargetGroup(target), extraScriptingDefines = new[] { "ODIN_INSPECTOR_4" } }, folder);
                     File.WriteAllLines(Path.Combine(folder, "assemblies.txt"), result.assemblies);
                     if (!result.assemblies.Any(name => Path.GetFileName(name) is "RiseOn.Leaderboard.dll")) throw new InvalidOperationException("Leaderboard missing for " + target);
                     if (target is BuildTarget.iOS && !result.assemblies.Any(name => Path.GetFileName(name) is "RiseOn.Leaderboard.GameKit.dll")) throw new InvalidOperationException("GameKit adapter missing.");

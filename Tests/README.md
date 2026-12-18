@@ -1,10 +1,10 @@
 # Reviewer checks
 
-Create a disposable project outside the repository with licensed Odin, ODIN_INSPECTOR, and this package in manifest.testables. Use the package.json dependency baseline, including Auth 3.1.0; install Apple native SDKs only in a macOS/iOS project. Run batchmode with a timeout and no visible Editor GUI.
+Create a disposable project outside the repository with licensed Odin, ODIN_INSPECTOR_4, and this package in manifest.testables. Use the package.json dependency baseline, including Auth 3.1.0; install Apple native SDKs only in a macOS/iOS project. Run batchmode with a timeout and no visible Editor GUI.
 
 EditMode tests cover packing, metadata, sessions/cursors, recurring boards, TTL, invalid rows, catalogs, and absent/incomplete setup across Final/Tester/Marketing requests. Query races dispatch a newer query during the older query's final Auth check and verify continuation release without caching discarded results. Reflection injects simulation sessions only in tests; runtime code uses none.
 
-Create/apply Debug settings and wait for generated menus to compile before PlayMode tests. Bootstrapper validates real stages/dependencies; fixtures do not bypass configuration gates. PlayMode covers UIDocument, native-UI busy/close, pending callbacks, Friends, and UnknownOutcome after canceling a dispatched submit.
+Create/apply Debug settings and wait for generated menus to compile before PlayMode tests. Bootstrap validates real stages/dependencies; fixtures do not bypass configuration gates. PlayMode covers UIDocument, native-UI busy/close, pending callbacks, Friend, and UnknownOutcome after canceling a dispatched submit.
 
 The legacy artifact executeMethods LeaderboardArtifactEvidence.Create, Verify, and Reverse use separate Unity lifetimes in a disposable project. They write Assets/RiseOn/Leaderboard/Resources, Generated, and Assets/LeaderboardArtifactProbe. Verify checks deterministic bytes, constant sources, aliases/conditional branches, and stale previews. Its flow is **Apply catalog and outputs**, **Preview renames**, **Refactor usages**, then **Discard edits and pending rename**, without another apply between refactor/discard. It also checks subsequently edited callers are protected and drafts restored. Reverse checks a reverse rename after apply.
 

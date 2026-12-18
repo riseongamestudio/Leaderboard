@@ -19,11 +19,11 @@ Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and 
 | Dependency | Version | Source | Purpose |
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop returns Unsupported |
-| Odin Inspector | Project license | Asset Store; enable `ODIN_INSPECTOR` | Assembly gates and Editor controls |
-| `com.riseon.auth` | 3.1.0 | RiseOn registry | Session state and AuthPlayer |
-| `com.riseon.bootstrapper` | 4.0.0 | RiseOn registry | Boot steps and ordering |
-| `com.riseon.debug` | 3.1.0 | RiseOn registry | Developer tools |
-| `com.riseon.utils` | 6.0.0 | RiseOn registry | Editor controls |
+| Odin Inspector | Project license | Asset Store; enable `ODIN_INSPECTOR_4` | Assembly gates and Editor controls |
+| `com.riseon.auth` | 4.0.0 | RiseOn registry | Session state and AuthPlayer |
+| `com.riseon.bootstrap` | 5.0.0 | RiseOn registry | Boot steps and ordering |
+| `com.riseon.debug` | 4.0.0 | RiseOn registry | Developer tools |
+| `com.riseon.core` | 7.0.0 | RiseOn registry | Editor controls |
 | `com.google.play.games` | 2.3.0 | RiseOn registry | Play Games v2 |
 | `com.unity.modules.androidjni` | 1.0.0 | Unity module | Android bridge |
 | `com.unity.modules.uielements` | 1.0.0 | Unity module | Runtime UI |
@@ -40,7 +40,7 @@ Configure the registries below and add the package to `Packages/manifest.json`:
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.leaderboard": "3.1.0"
+"com.riseon.leaderboard": "4.0.0"
 ```
 <!-- /riseon:self-install -->
 
@@ -73,7 +73,7 @@ Auth LocalOnly makes operations return NotAuthenticated. If Auth is signed in bu
 
 Games inspect `LeaderboardResult<T>.Succeeded`, Value, and Error, including native Code, Operation, Platform, Message, VendorDomain, and VendorCode. Operations without data return LeaderboardResult; its default value is NotInitialized and unsuccessful. The changelog records the 1.0.0 public-result and asset-path migration.
 
-Editor simulation shares one UI Toolkit dock with Auth and Friends. Only the selected tab accepts input. **Bring controls forward** raises it to order 32767; the pack's Overlay order applies when selecting its tab again. Controls scroll in narrow windows. **Hide simulation controls** in Auth/Friends or **Close simulated native UI** in Leaderboard closes that pack's controls.
+Editor simulation shares one UI Toolkit dock with Auth and Friend. Only the selected tab accepts input. **Bring controls forward** raises it to order 32767; the pack's Overlay order applies when selecting its tab again. Controls scroll in narrow windows. **Hide simulation controls** in Auth/Friend or **Close simulated native UI** in Leaderboard closes that pack's controls.
 
 AuthSdk.Boot precedes dependent boot steps. ConnectAsync before Auth Boot returns NotStarted. Desktop/WebGL returns Unsupported and Boot returns NotApplicable with a reason; each pack reports unsupported initialization once.
 
@@ -115,11 +115,11 @@ Check result codes and row flags before reading data. Invalid encoding preserves
 
 The game decides how to handle UnknownOutcome. Canceling after a submit is dispatched cannot confirm whether the server received it. Presented confirms presentation only; Closed requires a close callback. Native UI and ACKs do not prove a new best score or rank.
 
-BoardScope.Friends works without the Friends package. On ConsentRequired, expose a button calling RequestFriendsAccessAsync(), then reload after Granted. Android obtains a fresh resolution for the same board/anchor/count/time span. iOS returns Unsupported for the separate permission request. Denied/Restricted never silently switches to Global.
+BoardScope.Friends works without the Friend package. On ConsentRequired, expose a button calling RequestFriendsAccessAsync(), then reload after Granted. Android obtains a fresh resolution for the same board/anchor/count/time span. iOS returns Unsupported for the separate permission request. Denied/Restricted never silently switches to Global.
 
 Daily/Weekly/AllTime follow platform semantics: PGS resets at UTC-7; Game Center Classic uses today/week/allTime. Recurring Game Center boards accept AllTime only and lock cursors to the current occurrence. These filters are not a season/history API.
 
-ObserveInvalidated tells games to discard retained rows, players, photos, cursors, and derived data. The pack stores only RAM state, without a persistent leaderboard cache. Account changes, a newer query on the same board, Friends access changes, or RAM expiry stale cursors. Friends invalidation currently clears all cursors to release native buffers consistently. Do not persist cursors or extend stale data after refresh fails.
+ObserveInvalidated tells games to discard retained rows, players, photos, cursors, and derived data. The pack stores only RAM state, without a persistent leaderboard cache. Account changes, a newer query on the same board, Friend access changes, or RAM expiry stale cursors. Friend invalidation currently clears all cursors to release native buffers consistently. Do not persist cursors or extend stale data after refresh fails.
 
 Testers use Debug's **Leaderboard / Manage platform boards** for board/scope/time/count, Top/Around/Next/Show, and results. Confirm the account before each test submit. The panel has no reward/reset-score action. Editor settings supply scenarios labeled **Simulation**.
 
@@ -135,7 +135,7 @@ Resolve ROLB001 when directly calling wrapped leaderboard APIs. A local justifie
 | [Tests](Tests/README.md) | Reviewers running Unity, analyzer, and artifact checks |
 | [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v3.1.0/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
 
-The tested dependency baseline includes Utils 6.0.0 from RiseOn. Tests use RiseOn.Utils.TestSupport to guard files/metas and clean up their own directories.
+The tested dependency baseline includes Utility 6.0.0 from RiseOn. Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
 
 ## Change log
 
@@ -143,13 +143,13 @@ See [CHANGELOG](CHANGELOG.md) for package behavior and migrations.
 
 ## Boot profiles
 
-Configure enabled/background behavior, predecessors, weights, text, error actions, and slow-step thresholds in **Project Settings > RiseOn > Bootstrapper** per profile. The pack declares CreateDefaults() and mandatory dependencies; its business settings remain here.
+Configure enabled/background behavior, predecessors, weights, text, error actions, and slow-step thresholds in **Project Settings > RiseOn > Bootstrap** per profile. The pack declares CreateDefaults() and mandatory dependencies; its business settings remain here.
 
-Auto starts once from the first scene and uses Default for unassigned scenes. Disable Auto for explicit `BootSdk.Start(BootProfiles.Gameplay)` after generating the key on the Bootstrapper page. Repeating the same profile returns the same BootRun immediately. Await BootSdk.Completed for blocking steps or WhenReady() for an individual step. Waiting before activation or on a disabled step reports an error; switching profiles after activation is rejected. Snapshot/Report includes background steps.
+Auto starts once from the first scene and uses Default for unassigned scenes. Disable Auto for explicit `BootstrapSdk.Start(BootProfiles.Gameplay)` after generating the key on the Bootstrap page. Repeating the same profile returns the same BootRun immediately. Await BootstrapSdk.Completed for blocking steps or WhenReady() for an individual step. Waiting before activation or on a disabled step reports an error; switching profiles after activation is rejected. Snapshot/Report includes background steps.
 
-Maintainers use shared Utils.CodeRename to merge symbol-bound edits from Editor, Player, and conditional branches into one preview. Inspect Paths before **Refactor usages**; recreate the preview when source membership or bytes change.
+Maintainers use shared Utility.CodeRename to merge symbol-bound edits from Editor, Player, and conditional branches into one preview. Inspect Paths before **Refactor usages**; recreate the preview when source membership or bytes change.
 
-Legacy template scripts under .github/scripts require Utils 6 beside Leaderboard or RISEON_UTILS_TOOLS pointing to its tools directory in the command environment. Their shared supervisor tracks CPU/output, supports Ctrl+C, and reclaims the process tree without a 180-second deadline. The template job runs only in PackageTemplate, not Leaderboard CI.
+Legacy template scripts under .github/scripts require Utility 6 beside Leaderboard or RISEON_UTILITY_TOOLS pointing to its tools directory in the command environment. Their shared supervisor tracks CPU/output, supports Ctrl+C, and reclaims the process tree without a 180-second deadline. The template job runs only in PackageTemplate, not Leaderboard CI.
 
 ## License
 
