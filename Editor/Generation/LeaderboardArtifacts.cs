@@ -181,7 +181,7 @@ namespace RiseOn.Leaderboard.Editor {
             } finally { AssetDatabase.StopAssetEditing(); AssetDatabase.Refresh(); }
         }
         internal static string Code(CatalogInput input) {
-            var text = new StringBuilder(LeaderboardActions.GeneratedHeader + "\n#if ODIN_INSPECTOR_4\nnamespace RiseOn.Leaderboard.Generated {\n");
+            var text = new StringBuilder(LeaderboardActions.GeneratedHeader + "\n#if ODIN_INSPECTOR_4_1_4_1\nnamespace RiseOn.Leaderboard.Generated {\n");
             foreach (var board in input.boards.Where(board => board.fields.Count is 2)) {
                 text.Append("    public readonly struct ").Append(board.scoreType).Append(" {\n");
                 foreach (var field in board.fields) text.Append("        public long ").Append(field.symbol).Append(" { get; }\n");
