@@ -19,7 +19,7 @@ Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and 
 | Dependency | Version | Source | Purpose |
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop returns Unsupported |
-| Odin Inspector | Project license | Asset Store; enable `ODIN_INSPECTOR_4` | Assembly gates and Editor controls |
+| Odin Inspector | Project license | Asset Store; enable `ODIN_INSPECTOR_4_1` | Assembly gates and Editor controls |
 | `com.riseon.auth` | 4.0.0 | RiseOn registry | Session state and AuthPlayer |
 | `com.riseon.bootstrap` | 5.0.0 | RiseOn registry | Boot steps and ordering |
 | `com.riseon.debug` | 4.0.0 | RiseOn registry | Developer tools |

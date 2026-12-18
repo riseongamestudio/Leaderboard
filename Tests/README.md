@@ -1,6 +1,6 @@
 # Reviewer checks
 
-Create a disposable project outside the repository with licensed Odin, ODIN_INSPECTOR_4, and this package in manifest.testables. Use the package.json dependency baseline, including Auth 3.1.0; install Apple native SDKs only in a macOS/iOS project. Run batchmode with a timeout and no visible Editor GUI.
+Create a disposable project outside the repository with licensed Odin, ODIN_INSPECTOR_4_1, and this package in manifest.testables. Use the package.json dependency baseline, including Auth 3.1.0; install Apple native SDKs only in a macOS/iOS project. Run batchmode with a timeout and no visible Editor GUI.
 
 EditMode tests cover packing, metadata, sessions/cursors, recurring boards, TTL, invalid rows, catalogs, and absent/incomplete setup across Final/Tester/Marketing requests. Query races dispatch a newer query during the older query's final Auth check and verify continuation release without caching discarded results. Reflection injects simulation sessions only in tests; runtime code uses none.
 
