@@ -4,6 +4,11 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [4.0.1] - 2026-12-19
+
+- Corrected the Odin 4.1 release tooling pin and retained the Bootstrap 6/Core 8 dependency migration.
+
+
 ## [4.0.0] - 2026-12-19
 
 - Migrated to Auth 5, Bootstrap 6, Debug 5, and Core 8. Legacy Bootstrapper and Utils dependencies were removed.
