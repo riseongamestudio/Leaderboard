@@ -4,6 +4,11 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-19
+
+- Migrated to Auth 5, Bootstrap 6, Debug 5, and Core 8. Legacy Bootstrapper and Utils dependencies were removed.
+- Odin requirements and assembly constraints use only `ODIN_INSPECTOR_4_1`.
+
 ### Changed
 
 - Migration for `com.riseon.leaderboard@4.0.0`: the package ID remains `com.riseon.leaderboard`. Use namespace `RiseOn.Leaderboard` and `LeaderboardSdk`. Update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.

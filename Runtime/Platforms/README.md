@@ -1,6 +1,6 @@
 # Native adapters
 
-Android uses Play Games 2.3.0 / Games v2 22.1.0. The bridge directly calls LeaderboardsClient for submitScoreImmediate, Top/PlayerCentered/loadMore, native intents with collection/time span, and Friends resolution on a dedicated Activity. Auth alone authenticates. Client creation is deferred until an authenticated operation. JNI callbacks and consumer rules preserve bridge/Activity types. A wrapper ReportScore boolean is not proof that the server accepted a score.
+Android uses Play Games 2.3.0 / Games v2 22.1.0. The bridge directly calls LeaderboardsClient for submitScoreImmediate, Top/PlayerCentered/loadMore, native intents with collection/time span, and Friend resolution on a dedicated Activity. Auth alone authenticates. Client creation is deferred until an authenticated operation. JNI callbacks and consumer rules preserve bridge/Activity types. A wrapper ReportScore boolean is not proof that the server accepted a score.
 
 PGS loadMore requires a LeaderboardScoreBuffer. The adapter retains buffers needed for continuation and releases them on consumption, a newer query, invalidation, canceled results, or shutdown. Managed cursors hold opaque continuation tokens. Game Center wrappers live through awaits and are then disposed; photos are copied to managed bytes before returning players.
 

@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using RiseOn.Auth;
 using RiseOn.Auth.Editor;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -32,7 +32,7 @@ namespace RiseOn.Leaderboard.Editor {
             using var section = Section.Foldout("Leaderboard.Simulation", "Simulation", "Uses AuthSdk's Editor session. Fixtures stay in Library/RiseOn/LeaderboardSimulation.");
             if (!section.Open) return;
             var fixture = LeaderboardFixture.instance;
-            ChoiceFieldUtils.Enum(new GUIContent("Scenario"), fixture.scenario, value => { Undo.RecordObject(fixture, "Change leaderboard simulation"); fixture.scenario = value; fixture.Store(); });
+            ChoiceFieldUtility.Enum(new GUIContent("Scenario"), fixture.scenario, value => { Undo.RecordObject(fixture, "Change leaderboard simulation"); fixture.scenario = value; fixture.Store(); });
             EditorGUI.BeginChangeCheck(); var order = EditorGUILayout.IntField("Overlay order", fixture.sortingOrder);
             if (EditorGUI.EndChangeCheck()) { Undo.RecordObject(fixture, "Change overlay order"); fixture.sortingOrder = Mathf.Clamp(order, 30000, 32767); fixture.Store(); }
             EditorGUILayout.HelpBox("Auth owns the account and platform. Leaderboard simulation never authenticates and never falls back from a native error.", MessageType.Info);

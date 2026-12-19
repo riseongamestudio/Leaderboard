@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.IO;
-using RiseOn.Utils.Editor;
+using RiseOn.Core.Editor;
 
 namespace RiseOn.Leaderboard.Editor {
     internal static class LeaderboardRename {

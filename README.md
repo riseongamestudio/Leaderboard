@@ -20,10 +20,10 @@ Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and 
 |---|---|---|---|
 | Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop returns Unsupported |
 | Odin Inspector | Project license | Asset Store; enable `ODIN_INSPECTOR_4_1` | Assembly gates and Editor controls |
-| `com.riseon.auth` | 4.0.0 | RiseOn registry | Session state and AuthPlayer |
-| `com.riseon.bootstrap` | 5.0.0 | RiseOn registry | Boot steps and ordering |
-| `com.riseon.debug` | 4.0.0 | RiseOn registry | Developer tools |
-| `com.riseon.core` | 7.0.0 | RiseOn registry | Editor controls |
+| `com.riseon.auth` | 5.0.5 | RiseOn registry | Session state and AuthPlayer |
+| `com.riseon.bootstrap` | 6.0.11 | RiseOn registry | Boot steps and ordering |
+| `com.riseon.debug` | 5.0.8 | RiseOn registry | Developer tools |
+| `com.riseon.core` | 8.0.19 | RiseOn registry | Editor controls |
 | `com.google.play.games` | 2.3.0 | RiseOn registry | Play Games v2 |
 | `com.unity.modules.androidjni` | 1.0.0 | Unity module | Android bridge |
 | `com.unity.modules.uielements` | 1.0.0 | Unity module | Runtime UI |
@@ -135,7 +135,7 @@ Resolve ROLB001 when directly calling wrapped leaderboard APIs. A local justifie
 | [Tests](Tests/README.md) | Reviewers running Unity, analyzer, and artifact checks |
 | [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v3.1.0/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
 
-The tested dependency baseline includes Utility 6.0.0 from RiseOn. Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
+The tested dependency baseline includes Core 8.0.19 from RiseOn. Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
 
 ## Change log
 
