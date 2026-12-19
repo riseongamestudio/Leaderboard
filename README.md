@@ -40,7 +40,7 @@ Configure the registries below and add the package to `Packages/manifest.json`:
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.leaderboard": "4.0.1"
+"com.riseon.leaderboard": "4.0.2"
 ```
 <!-- /riseon:self-install -->
 
