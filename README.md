@@ -40,7 +40,7 @@ Configure the registries below and add the package to `Packages/manifest.json`:
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.leaderboard": "4.0.5"
+"com.riseon.leaderboard": "4.0.6"
 ```
 <!-- /riseon:self-install -->
 
@@ -133,7 +133,7 @@ Resolve ROLB001 when directly calling wrapped leaderboard APIs. A local justifie
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Native developers checking bridges, lifecycle, and evidence limits |
 | [Editor](Editor/README.md) | Developers configuring sources and Apply catalog and outputs / Refactor usages / Discard edits and pending rename |
 | [Tests](Tests/README.md) | Reviewers running Unity, analyzer, and artifact checks |
-| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v4.0.5/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
+| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v4.0.6/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
 
 The tested dependency baseline includes Core 8.0.19 from RiseOn. Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
 
