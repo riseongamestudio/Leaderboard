@@ -4,7 +4,7 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [4.0.3] - 2026-12-19
+## [4.0.4] - 2026-12-19
 
 - Reissued the Odin 4.1 migration with the corrected release tooling pin.
 
@@ -17,7 +17,7 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [4.0.0] - 2026-12-19
 
 - Migrated to Auth 5, Bootstrap 6, Debug 5, and Core 8. Legacy Bootstrapper and Utils dependencies were removed.
-- Odin requirements and assembly constraints use only `ODIN_INSPECTOR_4_1`.
+- Odin requirements and assembly constraints use only `ODIN_INSPECTOR_4_1_1`.
 
 ### Changed
 
@@ -73,7 +73,7 @@ Upgrade from 1.0.0 using the public-result renames below.
 - Dependencies are Bootstrapper 3.0.0, Debug 3.0.0, Utils 5.1.1, and Auth 2.0.0 from RiseOn.
 - Move RiseOnLeaderboardSettings.asset and RiseOnLeaderboardCatalog.asset from Assets/Resources to Assets/RiseOn/Leaderboard/Resources. Move Assets/Generated/RiseOn/Leaderboard to Assets/RiseOn/Leaderboard/Generated, preserving .meta files. Tools create new paths only after a click. Choose **Apply catalog and outputs** once after moving to store the snapshot used by **Discard edits and pending rename**.
 - **Apply catalog and outputs** commits catalog/code. **Discard edits and pending rename** restores every catalog draft and reverses pending refactors, preserving applied outputs and Boot settings. Leaving the page requires one of these choices.
-- Generated code is gated by ODIN_INSPECTOR_4_1. Removing Odin produces only Requirements diagnostics, without Boards.g.cs errors.
+- Generated code is gated by ODIN_INSPECTOR_4_1_1. Removing Odin produces only Requirements diagnostics, without Boards.g.cs errors.
 
 ## [1.0.0] - 2026-12-05
 
