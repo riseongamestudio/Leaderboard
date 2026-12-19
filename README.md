@@ -18,7 +18,7 @@ Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and 
 
 | Dependency | Version | Source | Purpose |
 |---|---|---|---|
-| Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop returns Unsupported |
+| Unity | 6000.7.0f1 | Unity Hub | Editor, Android, iOS; desktop returns Unsupported |
 | Odin Inspector | Project license | Asset Store; enable `ODIN_INSPECTOR_4_1` | Assembly gates and Editor controls |
 | `com.riseon.auth` | 5.0.5 | RiseOn registry | Session state and AuthPlayer |
 | `com.riseon.bootstrap` | 6.0.11 | RiseOn registry | Boot steps and ordering |
@@ -40,7 +40,7 @@ Configure the registries below and add the package to `Packages/manifest.json`:
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.leaderboard": "4.0.2"
+"com.riseon.leaderboard": "4.0.3"
 ```
 <!-- /riseon:self-install -->
 

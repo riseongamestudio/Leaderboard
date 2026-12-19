@@ -4,7 +4,7 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [4.0.2] - 2026-12-19
+## [4.0.3] - 2026-12-19
 
 - Reissued the Odin 4.1 migration with the corrected release tooling pin.
 

@@ -1,9 +1,9 @@
 {
   "name": "com.riseon.leaderboard",
-  "version": "4.0.2",
+  "version": "4.0.3",
   "displayName": "RiseOn Leaderboard",
   "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
-  "unity": "6000.3",
+  "unity": "6000.7",
   "author": {
     "name": "RiseOn"
   },
@@ -22,7 +22,7 @@
     "type": "git",
     "url": "https://github.com/riseongamestudio/Leaderboard.git"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Leaderboard/blob/v4.0.2/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Leaderboard/blob/v4.0.3/README.md",
   "keywords": [
     "leaderboards",
     "scores",
@@ -30,5 +30,6 @@
     "play-games",
     "leaderboard",
     "game-center"
-  ]
+  ],
+  "unityRelease": "0f1"
 }
