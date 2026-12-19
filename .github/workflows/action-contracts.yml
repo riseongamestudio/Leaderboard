@@ -19,8 +19,8 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: riseongamestudio/Friends
-          ref: 1bab29d27b6a5867c86cf00a948b73a926cc4d40
+          repository: riseongamestudio/Friend
+          ref: 5c6c8168943cc24f8cceda8cf5d02fcd3c441014
           path: .contract-friends
           persist-credentials: false
       - shell: pwsh
