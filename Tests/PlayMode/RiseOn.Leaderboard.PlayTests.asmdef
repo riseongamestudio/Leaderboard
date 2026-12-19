@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "RiseOn.Leaderboard.PlayTests",
   "rootNamespace": "RiseOn.Leaderboard.PlayTests",
   "references": [
@@ -9,7 +9,7 @@
   ],
   "includePlatforms": [],
   "defineConstraints": [
-    "ODIN_INSPECTOR_4_1_1",
+    "ODIN_INSPECTOR_4_1",
     "UNITY_INCLUDE_TESTS",
     "UNITY_EDITOR"
   ],

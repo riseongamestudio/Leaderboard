@@ -1,6 +1,6 @@
-# Developer workflow
+﻿# Developer workflow
 
-Open Project Settings > RiseOn > Leaderboard. Issues appear first; Boards/Boot/Simulation use Utility controls, Undo, and DeferredSave. Boards use real console IDs, one or two Int64 fields, and integer units. One field generates a long key; two generate a score struct. Do not edit an applied definition in place. Untouched platform mappings show Not set up; see [Auth setup states](https://github.com/riseongamestudio/Auth/blob/v3.1.0/README.md#before-google-play-games-is-set-up).
+Open Project Settings > RiseOn > Leaderboard. Issues appear first; Boards/Boot/Simulation use Core controls, Undo, and DeferredSave. Boards use real console IDs, one or two Int64 fields, and integer units. One field generates a long key; two generate a score struct. Do not edit an applied definition in place. Untouched platform mappings show Not set up; see [Auth setup states](https://github.com/riseongamestudio/Auth/blob/v5.0.5/README.md#before-google-play-games-is-set-up).
 
 Enter a local Android ID when there is no vendor source. To use constants, link a MonoScript/public const string or enter Namespace.Type.Member. Linking replaces the local ID; unlinking leaves the ID empty. **Apply catalog and outputs** resolves the compiled constant through GUID/path without a second editable ID copy. Export Android constants writes under Assets/RiseOn/Leaderboard/Generated and never publishes console changes.
 

@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "RiseOn.Leaderboard",
   "rootNamespace": "RiseOn.Leaderboard",
   "references": [
@@ -8,6 +8,6 @@
   ],
   "includePlatforms": [],
   "defineConstraints": [
-    "ODIN_INSPECTOR_4_1_1"
+    "ODIN_INSPECTOR_4_1"
   ]
 }
