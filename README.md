@@ -1,4 +1,4 @@
-﻿# RiseOn Leaderboard
+# RiseOn Leaderboard
 
 Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and open native Google Play Games v2/Game Center leaderboards. Games use typed keys generated from Project Settings. The pack does not store gameplay scores, award rewards, load friends lists, or combine Android/iOS boards.
 
@@ -23,7 +23,7 @@ Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and 
 | `com.riseon.auth` | 5.0.5 | RiseOn registry | Session state and AuthPlayer |
 | `com.riseon.bootstrap` | 6.0.11 | RiseOn registry | Boot steps and ordering |
 | `com.riseon.debug` | 5.0.8 | RiseOn registry | Developer tools |
-| `com.riseon.core` | 8.0.19 | RiseOn registry | Editor controls |
+| `com.riseon.core` | 8.0.21 | RiseOn registry | Editor controls |
 | `com.google.play.games` | 2.3.0 | RiseOn registry | Play Games v2 |
 | `com.unity.modules.androidjni` | 1.0.0 | Unity module | Android bridge |
 | `com.unity.modules.uielements` | 1.0.0 | Unity module | Runtime UI |
@@ -40,7 +40,7 @@ Configure the registries below and add the package to `Packages/manifest.json`:
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.leaderboard": "4.0.6"
+"com.riseon.leaderboard": "4.0.7"
 ```
 <!-- /riseon:self-install -->
 
@@ -133,9 +133,9 @@ Resolve ROLB001 when directly calling wrapped leaderboard APIs. A local justifie
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Native developers checking bridges, lifecycle, and evidence limits |
 | [Editor](Editor/README.md) | Developers configuring sources and Apply catalog and outputs / Refactor usages / Discard edits and pending rename |
 | [Tests](Tests/README.md) | Reviewers running Unity, analyzer, and artifact checks |
-| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v4.0.6/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
+| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v4.0.7/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
 
-The tested dependency baseline includes Core 8.0.19 from RiseOn. Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
+The tested dependency baseline includes Core 8.0.21 from RiseOn. Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
 
 ## Change log
 
@@ -154,3 +154,14 @@ Template tooling is provided by the RiseOn Core package and the repository scrip
 ## License
 
 Distributors retain [MIT](LICENSE.md) and the separate Google/Apple SDK licenses.
+
+## Headless authoring
+
+Core 8.0.21 exposes typed local actions with empty `{}` input:
+
+- `leaderboard.settings.create`: create official settings when absent; existing settings are retained.
+- `leaderboard.catalog.validate`: validate the current authored definitions, applied history and generated ownership without writing.
+- `leaderboard.catalog.preview`: review settings/catalog/generated-code changes for the current draft.
+- `leaderboard.catalog.apply`: apply the reviewed draft through the official catalog writer; current outputs return `noOp`.
+
+Mutations require an unmodified preview, current revision and Core mutation transaction outside Play mode. Unknown or edited outputs, occupied settings paths, pending source refactors, renames/removals and foreign assembly boundaries fail closed. Settings, catalog, generated inputs/code and metadata are previewed and verified by disk readback. No action signs in, contacts platform services, submits scores, opens native UI, invents console IDs or edits caller source. Console setup/build readiness remains a separate validation.

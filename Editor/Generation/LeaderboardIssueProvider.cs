@@ -5,7 +5,13 @@ using UnityEditor;
 namespace RiseOn.Leaderboard.Editor {
     [InitializeOnLoad]
     internal sealed class LeaderboardIssueProvider : IIssueProvider {
-        static LeaderboardIssueProvider() => ProviderRegistry.Register(new LeaderboardIssueProvider());
+        static LeaderboardIssueProvider() {
+            Revision.RegisterContext("leaderboard.authoring", LeaderboardSetupBackend.AuthoringState);
+            var actions = new List<ICoreAction>();
+            foreach (var id in new[] { LeaderboardSetupAction.Create, LeaderboardSetupAction.Validate, LeaderboardSetupAction.PreviewCatalog, LeaderboardSetupAction.ApplyCatalog })
+                ProviderRegistry.Register<EmptyActionInput>(new LeaderboardSetupAction(id), actions);
+            ProviderRegistry.Register(new LeaderboardIssueProvider(), actions.ToArray());
+        }
         public string Id => "leaderboard";
         public string DisplayName => "RiseOn Leaderboard";
 

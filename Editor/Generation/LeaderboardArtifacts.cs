@@ -80,11 +80,12 @@ namespace RiseOn.Leaderboard.Editor {
             } catch (Exception error) { Add("catalog", new(target, true, error.Message, "Open boards", LeaderboardSettingsProvider.Open)); }
             return issues;
         }
-        internal static void Validate(LeaderboardSettings settings) {
+        internal static void Validate(LeaderboardSettings settings) => ValidateBoards(settings.boards);
+        internal static void ValidateBoards(IEnumerable<BoardDefinition> boards) {
             var guids = new HashSet<string>(); var symbols = new HashSet<string>(); var types = new HashSet<string>();
             var android = new HashSet<string>(); var ios = new HashSet<string>();
             using var language = new CSharpCodeProvider();
-            foreach (var board in settings.boards) {
+            foreach (var board in boards) {
                 board.Validate();
                 if (!guids.Add(board.guid) || !Identifier(board.symbol, language) || !symbols.Add(board.symbol)) throw new InvalidOperationException("Board GUIDs and valid symbols must be unique.");
                 if (!Identifier(board.scoreType, language) || !types.Add(board.scoreType)) throw new InvalidOperationException("Score type names must be valid and unique.");

@@ -4,10 +4,20 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Bind headless catalog descriptions to the shared action label; stale-plan errors identify the exact preview action to retry.
+
 ### Changed
 
 - Migration for `com.riseon.leaderboard@4.0.0`: the package ID remains `com.riseon.leaderboard`. Use namespace `RiseOn.Leaderboard` and `LeaderboardSdk`. Update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.
 
+
+## [4.0.7] - 2026-12-20
+
+### Added
+
+- Add typed headless local authoring create/validate/preview/apply actions, guarded Core mutations, stale-plan checks, settings ownership protection, explicit file previews and verified readback. Pin Core 8.0.21.
 
 ## [4.0.6] - 2026-12-19
 

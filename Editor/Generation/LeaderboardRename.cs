@@ -5,7 +5,7 @@ using RiseOn.Core.Editor;
 
 namespace RiseOn.Leaderboard.Editor {
     internal static class LeaderboardRename {
-        private const string InversePath = "Library/RiseOn/LeaderboardRename/inverse.json";
+        internal const string InversePath = "Library/RiseOn/LeaderboardRename/inverse.json";
 
         internal static CodeRename.Plan Preview(Type type, IReadOnlyCollection<(string From, string To)> renames) {
             RequireResolved();
