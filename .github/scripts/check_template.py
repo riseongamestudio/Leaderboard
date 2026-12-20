@@ -11,8 +11,8 @@ import tempfile
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-UTILS_TOOLS = Path(os.environ.get("RISEON_UTILS_TOOLS", ROOT.parent / "Utils/tools"))
-sys.path.insert(0, str(UTILS_TOOLS))
+CORE_TOOLS = Path(os.environ.get("RISEON_CORE_TOOLS", ROOT.parent / "Core/tools"))
+sys.path.insert(0, str(CORE_TOOLS))
 from process_progress import run_process
 
 
