@@ -4,6 +4,8 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [4.0.7] - 2026-12-20
+
 ### Fixed
 
 - Bind headless catalog descriptions to the shared action label; stale-plan errors identify the exact preview action to retry.
@@ -12,8 +14,6 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - Migration for `com.riseon.leaderboard@4.0.0`: the package ID remains `com.riseon.leaderboard`. Use namespace `RiseOn.Leaderboard` and `LeaderboardSdk`. Update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.
 
-
-## [4.0.7] - 2026-12-20
 
 ### Added
 
