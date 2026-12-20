@@ -25,7 +25,7 @@ namespace RiseOn.Leaderboard.Editor {
                 headless = true,
                 requiresRequestId = id is Create or ApplyCatalog,
                 requiresRecompile = id == ApplyCatalog,
-                description = id == Create ? "Create Leaderboard settings without replacing an existing asset" : id == Validate ? "Validate Leaderboard authoring without writing" : id == PreviewCatalog ? "Preview the Leaderboard catalog and generated code without writing" : "Apply the validated Leaderboard catalog and generated code",
+                description = id == Create ? "Create Leaderboard settings without replacing an existing asset" : id == Validate ? "Validate Leaderboard authoring without writing" : id == PreviewCatalog ? "Inspect pending changes for " + LeaderboardActions.ApplyCatalog + " without writing" : LeaderboardActions.ApplyCatalog + ": save the validated Leaderboard catalog and generated code",
                 sideEffects = id == Create ? "Creates Leaderboard authoring settings and Unity metadata; never submits scores or contacts platform services" : id is Validate or PreviewCatalog ? "None" : "Writes project-owned Leaderboard settings, catalog and generated input/code; never submits scores, contacts platform services or accesses a device"
             };
         }
@@ -35,7 +35,7 @@ namespace RiseOn.Leaderboard.Editor {
             var revision = backend.Revision;
             var state = backend.State;
             var changes = backend.Preview(Descriptor.id);
-            if (revision != backend.Revision || state != backend.State) throw new InvalidOperationException("Leaderboard authoring changed during preview. Preview again.");
+            if (revision != backend.Revision || state != backend.State) throw new InvalidOperationException("Leaderboard authoring changed during preview. Run " + PreviewCatalog + " again.");
             return new ActionPlan {
                 actionId = Descriptor.id, inputJson = inputJson ?? "{}", revision = revision, preparationJson = state,
                 changes = changes, requiresRecompile = Descriptor.requiresRecompile && RequiresRecompile(changes),
@@ -44,14 +44,14 @@ namespace RiseOn.Leaderboard.Editor {
         }
 
         public ActionResult Apply(ActionPlan plan, string expectedRevision) {
-            if (plan == null || string.IsNullOrEmpty(expectedRevision) || plan.revision != expectedRevision || expectedRevision != backend.Revision) return Error("stalePlan", "Leaderboard project revision changed. Preview again.");
+            if (plan == null || string.IsNullOrEmpty(expectedRevision) || plan.revision != expectedRevision || expectedRevision != backend.Revision) return Error("stalePlan", "Leaderboard project revision changed. Run " + PreviewCatalog + " again.");
             if (plan.actionId != Descriptor.id) return Error("invalidInput", "The plan belongs to another action.");
             try { ActionInput.Parse<EmptyActionInput>(plan.inputJson); } catch (ArgumentException) { return Error("invalidInput", "Leaderboard setup requires an empty JSON object."); }
             try {
-                if (string.IsNullOrEmpty(plan.preparationJson) || plan.preparationJson != backend.State) return Error("stalePlan", "Leaderboard authoring or generated outputs changed. Preview again.");
+                if (string.IsNullOrEmpty(plan.preparationJson) || plan.preparationJson != backend.State) return Error("stalePlan", "Leaderboard authoring or generated outputs changed. Run " + PreviewCatalog + " again.");
                 if (Descriptor.id is Create or ApplyCatalog && backend.Playing) return Error("unsupportedMode", "Change Leaderboard authoring outside Play mode.");
                 var changes = backend.Preview(Descriptor.id);
-                if (expectedRevision != backend.Revision || plan.preparationJson != backend.State || !SameChanges(plan.changes, changes)) return Error("stalePlan", "Leaderboard outputs changed after preview. Preview again.");
+                if (expectedRevision != backend.Revision || plan.preparationJson != backend.State || !SameChanges(plan.changes, changes)) return Error("stalePlan", "Leaderboard outputs changed after preview. Run " + PreviewCatalog + " again.");
                 if (Descriptor.id is Validate or PreviewCatalog) return new ActionResult { status = "previewed", changes = changes };
                 if (changes.Count == 0) return new ActionResult { status = "noOp" };
                 backend.Apply(Descriptor.id);
