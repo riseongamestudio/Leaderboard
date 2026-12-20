@@ -1,17 +1,17 @@
-{
+﻿{
   "name": "com.riseon.leaderboard",
-  "version": "3.1.0",
+  "version": "4.0.6",
   "displayName": "RiseOn Leaderboard",
   "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
-  "unity": "6000.3",
+  "unity": "6000.7",
   "author": {
     "name": "RiseOn"
   },
   "dependencies": {
-    "com.riseon.auth": "3.1.0",
-    "com.riseon.bootstrapper": "4.0.0",
-    "com.riseon.debug": "3.1.0",
-    "com.riseon.core": "8.0.13",
+    "com.riseon.auth": "5.0.5",
+    "com.riseon.bootstrap": "6.0.11",
+    "com.riseon.debug": "5.0.8",
+    "com.riseon.core": "8.0.19",
     "com.google.play.games": "2.3.0",
     "com.unity.modules.androidjni": "1.0.0",
     "com.unity.modules.uielements": "1.0.0",
@@ -22,11 +22,14 @@
     "type": "git",
     "url": "https://github.com/riseongamestudio/Leaderboard.git"
   },
-  "documentationUrl": "https://github.com/riseongamestudio/Leaderboard/blob/v3.1.0/README.md",
+  "documentationUrl": "https://github.com/riseongamestudio/Leaderboard/blob/v4.0.6/README.md",
   "keywords": [
     "leaderboards",
     "scores",
     "pagination",
-    "play-games"
-  ]
+    "play-games",
+    "leaderboard",
+    "game-center"
+  ],
+  "unityRelease": "0f1"
 }

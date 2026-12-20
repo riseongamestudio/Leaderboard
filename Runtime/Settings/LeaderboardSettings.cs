@@ -1,5 +1,5 @@
 ﻿using System.Collections.Generic;
-using RiseOn.Bootstrapper;
+using RiseOn.Bootstrap;
 using System;
 using UnityEngine;
 namespace RiseOn.Leaderboard {
