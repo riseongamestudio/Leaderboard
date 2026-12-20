@@ -1,4 +1,4 @@
-name: Social action contracts
+﻿name: Social action contracts
 on: [push, pull_request]
 permissions:
   contents: read
@@ -14,13 +14,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: riseongamestudio/Auth
-          ref: 02b92b3a7101aadf2917b0c4c89c96332caf5deb
+          ref: 83e08d6c8b298d0e0a62e1a2ea496a44d817b511
           path: .contract-auth
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          repository: riseongamestudio/Friends
-          ref: 1bab29d27b6a5867c86cf00a948b73a926cc4d40
+          repository: riseongamestudio/Friend
+          ref: 5c6c8168943cc24f8cceda8cf5d02fcd3c441014
           path: .contract-friends
           persist-credentials: false
       - shell: pwsh

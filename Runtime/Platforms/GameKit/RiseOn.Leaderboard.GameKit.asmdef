@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "RiseOn.Leaderboard.GameKit",
   "rootNamespace": "RiseOn.Leaderboard.GameKit",
   "references": [
@@ -11,10 +11,10 @@
     "iOS"
   ],
   "defineConstraints": [
-  "ODIN_INSPECTOR_4_1",
-  "LEADERBOARD_SUPPORT_GAMEKIT",
-  "LEADERBOARD_SUPPORT_APPLE_CORE"
-],
+    "ODIN_INSPECTOR_4_1",
+    "LEADERBOARD_SUPPORT_GAMEKIT",
+    "LEADERBOARD_SUPPORT_APPLE_CORE"
+  ],
   "versionDefines": [
     {
       "name": "com.apple.unityplugin.gamekit",

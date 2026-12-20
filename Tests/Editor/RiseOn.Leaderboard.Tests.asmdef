@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "RiseOn.Leaderboard.Tests",
   "rootNamespace": "RiseOn.Leaderboard.Tests",
   "references": [
@@ -23,9 +23,9 @@
     "Sirenix.Utilities.dll"
   ],
   "defineConstraints": [
-  "ODIN_INSPECTOR_4_1",
-  "UNITY_INCLUDE_TESTS"
-],
+    "ODIN_INSPECTOR_4_1",
+    "UNITY_INCLUDE_TESTS"
+  ],
   "optionalUnityReferences": [
     "TestAssemblies"
   ]

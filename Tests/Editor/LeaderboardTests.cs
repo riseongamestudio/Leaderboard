@@ -179,7 +179,7 @@ namespace RiseOn.Leaderboard.Tests {
         [Test] public async Task BootBeforeAuthFailsWithoutCreatingAnAdapter() {
             LeaderboardSdk.Shutdown(); AuthMethod("Shutdown").Invoke(null, null);
             var result = await LeaderboardSdk.Boot.ExecuteAsync(null, CancellationToken.None);
-            Assert.That(result.Outcome, Is.EqualTo(RiseOn.Bootstrapper.BootOutcome.Failed));
+            Assert.That(result.Outcome, Is.EqualTo(RiseOn.Bootstrap.BootOutcome.Failed));
             Assert.That(result.Failure.Message, Does.Contain("Run AuthSdk.Boot"));
             Assert.That(LeaderboardSdk.IsInitialized, Is.False);
         }

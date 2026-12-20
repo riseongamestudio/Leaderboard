@@ -7,6 +7,25 @@ permissions:
   contents: read
 jobs:
   lint:
-    uses: riseongamestudio/upm/.github/workflows/pack-lint.yml@8e3df5baa1fd5fc574428ec29bddf2eea64223b1
+    if: github.repository != 'riseongamestudio/PackageTemplate'
+    uses: riseongamestudio/upm/.github/workflows/pack-lint.yml@e7c09bd833ee522b3bffca7020d45916dbef0cb7
     with:
-      tooling-sha: 8e3df5baa1fd5fc574428ec29bddf2eea64223b1
+      tooling-sha: e7c09bd833ee522b3bffca7020d45916dbef0cb7
+  template:
+    if: github.repository == 'riseongamestudio/PackageTemplate'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Initialize and validate the actual skeleton
+        run: python -B .github/scripts/check_template.py

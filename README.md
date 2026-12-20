@@ -1,4 +1,4 @@
-# RiseOn Leaderboard
+﻿# RiseOn Leaderboard
 
 Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and open native Google Play Games v2/Game Center leaderboards. Games use typed keys generated from Project Settings. The pack does not store gameplay scores, award rewards, load friends lists, or combine Android/iOS boards.
 
@@ -18,12 +18,12 @@ Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and 
 
 | Dependency | Version | Source | Purpose |
 |---|---|---|---|
-| Unity | 6000.3 | Unity Hub | Editor, Android, iOS; desktop returns Unsupported |
+| Unity | 6000.7.0f1 | Unity Hub | Editor, Android, iOS; desktop returns Unsupported |
 | Odin Inspector | Project license | Asset Store; enable `ODIN_INSPECTOR_4_1` | Assembly gates and Editor controls |
-| `com.riseon.auth` | 4.0.0 | RiseOn registry | Session state and AuthPlayer |
-| `com.riseon.bootstrap` | 5.0.0 | RiseOn registry | Boot steps and ordering |
-| `com.riseon.debug` | 4.0.0 | RiseOn registry | Developer tools |
-| `com.riseon.core` | 7.0.0 | RiseOn registry | Editor controls |
+| `com.riseon.auth` | 5.0.5 | RiseOn registry | Session state and AuthPlayer |
+| `com.riseon.bootstrap` | 6.0.11 | RiseOn registry | Boot steps and ordering |
+| `com.riseon.debug` | 5.0.8 | RiseOn registry | Developer tools |
+| `com.riseon.core` | 8.0.19 | RiseOn registry | Editor controls |
 | `com.google.play.games` | 2.3.0 | RiseOn registry | Play Games v2 |
 | `com.unity.modules.androidjni` | 1.0.0 | Unity module | Android bridge |
 | `com.unity.modules.uielements` | 1.0.0 | Unity module | Runtime UI |
@@ -40,7 +40,7 @@ Configure the registries below and add the package to `Packages/manifest.json`:
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.leaderboard": "4.0.0"
+"com.riseon.leaderboard": "4.0.6"
 ```
 <!-- /riseon:self-install -->
 
@@ -63,7 +63,7 @@ Package development can use `https://github.com/riseongamestudio/Leaderboard.git
 
 ## Before Google Play Games is set up
 
-Follow [Auth's setup states](https://github.com/riseongamestudio/Auth/blob/v3.1.0/README.md#before-google-play-games-is-set-up). Keep the default manifest created by Google's plugin. Do not enter a fake app ID.
+Follow [Auth's setup states](https://github.com/riseongamestudio/Auth/blob/v5.0.5/README.md#before-google-play-games-is-set-up). Keep the default manifest created by Google's plugin. Do not enter a fake app ID.
 
 With no platform IDs or vendor constant links, an explicit Tester or Marketing request can build with one Leaderboard warning. Final and ordinary Unity builds remain strict. Once platform mapping starts, missing IDs, stale catalogs, broken constant links, and partial mappings block every build type. The same identifier rule applies independently to iOS; Apple SDK/entitlement checks remain mandatory through Auth.
 
@@ -133,9 +133,9 @@ Resolve ROLB001 when directly calling wrapped leaderboard APIs. A local justifie
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Native developers checking bridges, lifecycle, and evidence limits |
 | [Editor](Editor/README.md) | Developers configuring sources and Apply catalog and outputs / Refactor usages / Discard edits and pending rename |
 | [Tests](Tests/README.md) | Reviewers running Unity, analyzer, and artifact checks |
-| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v3.1.0/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
+| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v4.0.6/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
 
-The tested dependency baseline includes Utility 6.0.0 from RiseOn. Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
+The tested dependency baseline includes Core 8.0.19 from RiseOn. Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
 
 ## Change log
 
@@ -149,7 +149,7 @@ Auto starts once from the first scene and uses Default for unassigned scenes. Di
 
 Maintainers use shared Utility.CodeRename to merge symbol-bound edits from Editor, Player, and conditional branches into one preview. Inspect Paths before **Refactor usages**; recreate the preview when source membership or bytes change.
 
-Legacy template scripts under .github/scripts require Utility 6 beside Leaderboard or RISEON_UTILITY_TOOLS pointing to its tools directory in the command environment. Their shared supervisor tracks CPU/output, supports Ctrl+C, and reclaims the process tree without a 180-second deadline. The template job runs only in PackageTemplate, not Leaderboard CI.
+Template tooling is provided by the RiseOn Core package and the repository scripts. Their shared supervisor tracks CPU/output, supports Ctrl+C, and reclaims the process tree without a 180-second deadline. The template job runs only in PackageTemplate, not Leaderboard CI.
 
 ## License
 
