@@ -28,7 +28,7 @@ public final class LeaderboardBridge {
     private static final class HeldPage {
         final LeaderboardsClient.LeaderboardScores data; boolean released;
         HeldPage(LeaderboardsClient.LeaderboardScores data) { this.data = data; }
-        void release() { if (!released) { released = true; data.release(); } }
+        void release() { if (!released) { released = true; if (data != null) data.release(); } }
     }
     private long serial;
     private final AtomicLong epoch = new AtomicLong();
@@ -119,7 +119,7 @@ public final class LeaderboardBridge {
                 Task<AnnotatedData<LeaderboardsClient.LeaderboardScores>> query = friendsAround ? client.loadPlayerCenteredScores(friendsBoard, friendsTime, 3, friendsCount, true) : client.loadTopScores(friendsBoard, friendsTime, 3, friendsCount, true);
                 query.addOnCompleteListener(result -> {
                     if (result.isCanceled()) { showing = false; send(callback, status("Denied")); }
-                    else if (result.isSuccessful()) { result.getResult().get().release(); showing = false; send(callback, status("Granted")); }
+                    else if (result.isSuccessful()) { if (result.getResult().get() != null) result.getResult().get().release(); showing = false; send(callback, status("Granted")); }
                     else if (result.getException() instanceof ResolvableApiException) {
                         present(((ResolvableApiException) result.getException()).getResolution().getIntentSender(), null, callback, true);
                     } else { showing = false; fail(callback, result.getException(), true, true); }
