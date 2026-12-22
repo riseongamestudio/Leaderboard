@@ -2,7 +2,7 @@
 
 Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [5.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - **Breaking:** `LeaderboardResult`, `LeaderboardResult<T>` and `LeaderboardError` -> `RiseOn.Core.Result<LeaderboardCode>`, `Result<T, LeaderboardCode>` and `ResultError` (`Succeeded` -> `IsSuccess`, `Status.Code` -> `Code`, `Platform` removed). Reading `Value` of a failed result throws.
