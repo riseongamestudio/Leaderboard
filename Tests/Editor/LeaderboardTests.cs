@@ -37,7 +37,7 @@ namespace RiseOn.Leaderboard.Tests {
             var adapterType = editor.GetType("RiseOn.Auth.Editor.SimulationPlatform"); var scenarioType = editor.GetType("RiseOn.Auth.Editor.AuthScenario");
             authPlatform = Activator.CreateInstance(adapterType, BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { (object)platform, Enum.Parse(scenarioType, "Success") }, null);
             var sessionType = authAssembly.GetType("RiseOn.Auth.AuthSession");
-            var session = Activator.CreateInstance(sessionType, BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { authPlatform, (object)AuthSdk.State.Generation }, null);
+            var session = Activator.CreateInstance(sessionType, BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { authPlatform, (object)AuthSdk.State.Generation, null }, null);
             typeof(AuthSdk).GetField("session", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, session);
             var task = (Task)sessionType.GetMethod("Connect", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(session, new object[] { false });
             adapterType.GetMethod("Complete", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(authPlatform, new[] { Enum.Parse(scenarioType, "Success") });

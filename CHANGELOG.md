@@ -4,6 +4,7 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
 - No App Open ad follows the leaderboard screen or the friend access prompt.
 - The link to Bootstrap is the shared one, in the same place on every settings page.
 

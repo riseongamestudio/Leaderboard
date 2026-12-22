@@ -11,6 +11,7 @@ using UnityEngine;
 namespace RiseOn.Leaderboard.Tests {
     public sealed class NotSetUpTests {
         [Test] public void StateByBuildTypeTable() {
+            Assume.That(LeaderboardSettings.Load(), Is.Null, "This table needs a project without Leaderboard settings.");
             var settings = ScriptableObject.CreateInstance<LeaderboardSettings>();
             try {
                 settings.boards.Add(new BoardDefinition { androidId = "started", guid = "invalid" });
