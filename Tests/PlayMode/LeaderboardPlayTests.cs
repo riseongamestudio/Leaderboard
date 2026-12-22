@@ -62,8 +62,8 @@ namespace RiseOn.Leaderboard.Tests {
             for (var i = 0; i < 120 && simulation.PendingSubmitCount is 0; i++) yield return null;
             Assert.That(simulation.PendingSubmitCount, Is.EqualTo(1)); cancellation.Cancel();
             for (var i = 0; i < 120 && !submit.IsCompleted; i++) yield return null;
-            Assert.That(submit.IsCanceled, Is.True); Assert.That(simulation.PendingSubmitCount, Is.EqualTo(1));
-            simulation.CompletePending(); yield return null; Assert.That(submit.IsCanceled, Is.True);
+            Assert.That(submit.Exception?.GetBaseException(), Is.InstanceOf<System.OperationCanceledException>()); Assert.That(simulation.PendingSubmitCount, Is.EqualTo(1));
+            simulation.CompletePending(); yield return null; Assert.That(submit.Exception?.GetBaseException(), Is.InstanceOf<System.OperationCanceledException>());
         }
     }
 }
