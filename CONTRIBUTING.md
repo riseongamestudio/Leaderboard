@@ -14,7 +14,7 @@ Use disposable projects in batchmode. Native build helpers modify probe configur
 
 Use the tooling pinned in riseon-tooling.json for analyzer, EditMode/PlayMode, Android/iOS Player compilation, and the negative Odin gate. Keep reports/logs outside the repository and document changes in CHANGELOG. Publishing requires separate push/tag/registry authorization and appropriate console/account/signing evidence.
 
-Follow the [pinned tooling contract](https://github.com/riseongamestudio/upm/blob/f1e29294282e631523e2fdf76ae2eb377dcba9ce/CONTRIBUTING.md) when updating launchers/workflows.
+Follow the [pinned tooling contract](https://github.com/riseongamestudio/upm/blob/422b91cb6ffd30371ef12b862f6ba5b99ddd7e7a/CONTRIBUTING.md) when updating launchers/workflows.
 
 With .NET SDK 9.0.321, run action contracts from Auth: `dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release -- <Auth> <Friend> <Leaderboard>`. Roslyn checks action-name sources across C# and documentation; mutation checks insert defects into new files. Update LeaderboardActions and documentation together.
 
