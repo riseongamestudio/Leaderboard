@@ -2,6 +2,7 @@
   "name": "RiseOn.Leaderboard.Editor",
   "rootNamespace": "RiseOn.Leaderboard.Editor",
   "references": [
+    "RiseOn.Bootstrap.Editor",
     "RiseOn.Leaderboard",
     "RiseOn.Auth",
     "RiseOn.Bootstrap",

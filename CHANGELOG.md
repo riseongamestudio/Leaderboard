@@ -5,6 +5,7 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 - No App Open ad follows the leaderboard screen or the friend access prompt.
+- The link to Bootstrap is the shared one, in the same place on every settings page.
 
 ## [4.0.7] - 2026-12-20
 
