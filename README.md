@@ -59,7 +59,7 @@ Configure the registries below and add the package to `Packages/manifest.json`:
 ]
 ```
 
-Package development can use `https://github.com/riseongamestudio/Leaderboard.git` or `file:D:/Unity/Projects/Leaderboard`. iOS developers follow the [official Apple native build instructions](https://github.com/apple/unityplugins/blob/27.0/Documentation/BuildScript.md) and add the correct two tarballs/local packages to the macOS project's manifest. An unbuilt source tarball is not a runnable artifact. The repository URL in package metadata is `https://github.com/riseongamestudio/Leaderboard.git`.
+Package development can use `https://github.com/riseongamestudio/Leaderboard.git` or `file:<checkout folder>/Leaderboard`. iOS developers follow the [official Apple native build instructions](https://github.com/apple/unityplugins/blob/27.0/Documentation/BuildScript.md) and add the correct two tarballs/local packages to the macOS project's manifest. An unbuilt source tarball is not a runnable artifact. The repository URL in package metadata is `https://github.com/riseongamestudio/Leaderboard.git`.
 
 ## Before Google Play Games is set up
 

@@ -12,7 +12,7 @@ namespace RiseOn.Leaderboard.Tests {
         private static LeaderboardCapture window;
         private static int index, frames;
         private static readonly int[] widths = { 300, 360, 300, 360, 300, 360 };
-        private static string Folder => "D:/Temp/impl1204/work/leaderboard/screenshots";
+        private static string Folder => "Logs/LeaderboardScreenshots";
         public static void Run() {
             try {
                 Directory.CreateDirectory(Folder); LeaderboardArtifacts.Create();
