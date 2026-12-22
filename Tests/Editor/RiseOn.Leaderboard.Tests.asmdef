@@ -2,6 +2,7 @@
   "name": "RiseOn.Leaderboard.Tests",
   "rootNamespace": "RiseOn.Leaderboard.Tests",
   "references": [
+    "UniTask",
     "RiseOn.Leaderboard",
     "RiseOn.Leaderboard.Editor",
     "RiseOn.Auth",

@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Cysharp.Threading.Tasks;
+using System;
 using System.Collections;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,7 +16,7 @@ namespace RiseOn.Leaderboard.Tests {
         private SimulationPlatform simulation;
         [UnitySetUp] public IEnumerator Setup() {
             LeaderboardThread.Capture();
-            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None); while (!auth.IsCompleted) yield return null;
+            var auth = AuthSdk.Boot.ExecuteAsync(null, System.Threading.CancellationToken.None).AsTask(); while (!auth.IsCompleted) yield return null;
             Assert.That((AuthSdk.State.Status is AuthStatus.SignedIn) && AuthSdk.State.Status is AuthStatus.SignedIn, Is.True);
             yield return null;
             LeaderboardSdk.Shutdown();
