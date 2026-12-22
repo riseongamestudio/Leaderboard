@@ -145,7 +145,7 @@ See [CHANGELOG](CHANGELOG.md) for package behavior and migrations.
 
 Configure enabled/background behavior, predecessors, weights, text, error actions, and slow-step thresholds in **Project Settings > RiseOn > Bootstrap** per profile. The pack declares CreateDefaults() and mandatory dependencies; its business settings remain here.
 
-Auto starts once from the first scene and uses Default for unassigned scenes. Disable Auto for explicit `BootstrapSdk.Start(BootProfiles.Gameplay)` after generating the key on the Bootstrap page. Repeating the same profile returns the same BootRun immediately. Await BootstrapSdk.Completed for blocking steps or WhenReady() for an individual step. Waiting before activation or on a disabled step reports an error; switching profiles after activation is rejected. Snapshot/Report includes background steps.
+Auto starts once from the first scene and uses Default for unassigned scenes. Disable Auto for explicit `BootstrapSdk.Start(BootProfiles.Gameplay)` after generating the key on the Bootstrap page. Repeating the same profile returns the same BootRun immediately. Await BootstrapSdk.WhenReady() for blocking steps or WhenReady() for an individual step. Waiting before activation or on a disabled step reports an error; switching profiles after activation is rejected. Snapshot/Report includes background steps.
 
 Maintainers use shared Utility.CodeRename to merge symbol-bound edits from Editor, Player, and conditional branches into one preview. Inspect Paths before **Refactor usages**; recreate the preview when source membership or bytes change.
 
