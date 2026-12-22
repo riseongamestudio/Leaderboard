@@ -16,6 +16,6 @@ Use the tooling pinned in riseon-tooling.json for analyzer, EditMode/PlayMode, A
 
 Follow the [pinned tooling contract](https://github.com/riseongamestudio/upm/blob/f1e29294282e631523e2fdf76ae2eb377dcba9ce/CONTRIBUTING.md) when updating launchers/workflows.
 
-With .NET SDK 9.0.321, run action contracts from Auth: `dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release -- <Auth> <Friends> <Leaderboard>`. Roslyn checks action-name sources across C# and documentation; mutation checks insert defects into new files. Update LeaderboardActions and documentation together.
+With .NET SDK 9.0.321, run action contracts from Auth: `dotnet run --project Tests~/ActionContracts/ActionContractChecks.csproj -c Release -- <Auth> <Friend> <Leaderboard>`. Roslyn checks action-name sources across C# and documentation; mutation checks insert defects into new files. Update LeaderboardActions and documentation together.
 
 Use Unity 6000.7.0f1 or newer in the RiseOn 6.7 line.
