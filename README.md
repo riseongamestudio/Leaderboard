@@ -16,50 +16,49 @@ Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and 
 
 ## Requirements
 
-| Dependency | Version | Source | Purpose |
-|---|---|---|---|
-| Unity | 6000.7.0f1 | Unity Hub | Editor, Android, iOS; desktop returns Unsupported |
-| Odin Inspector | Project license | Asset Store; enable `ODIN_INSPECTOR_4_1` | Assembly gates and Editor controls |
-| `com.riseon.auth` | 5.0.5 | RiseOn registry | Session state and AuthPlayer |
-| `com.riseon.bootstrap` | 6.0.11 | RiseOn registry | Boot steps and ordering |
-| `com.riseon.debug` | 5.0.8 | RiseOn registry | Developer tools |
-| `com.riseon.core` | 8.0.21 | RiseOn registry | Editor controls |
-| `com.google.play.games` | 2.3.0 | RiseOn registry | Play Games v2 |
-| `com.unity.modules.androidjni` | 1.0.0 | Unity module | Android bridge |
-| `com.unity.modules.uielements` | 1.0.0 | Unity module | Runtime UI |
-| `com.unity.modules.unitywebrequesttexture` | 1.0.0 | Unity module | Photo downloads |
-| `com.unity.modules.imageconversion` | 1.0.0 | Unity module | Managed photo bytes |
-| `com.apple.unityplugin.gamekit` | 4.1.0 | Install separately on macOS | Game Center |
-| `com.apple.unityplugin.core` | 3.3.0 | Install separately on macOS | Apple native interop |
+| Dependency | Installation | Purpose |
+|---|---|---|
+| Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
+| [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
+| `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
+| `com.riseon.auth` | Automatic, RiseOn registry | Session and `AuthPlayer` |
+| `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
+| `com.riseon.debug` | Automatic, RiseOn registry | Developer tools |
+| `com.riseon.core` | Automatic, RiseOn registry | Editor controls |
+| `com.google.play.games` | Automatic, OpenUPM registry | Google Play Games on Android |
+| `com.unity.modules.androidjni` | Automatic, built into Unity | Android bridge |
+| `com.unity.modules.uielements` | Automatic, built into Unity | UI Toolkit views |
+| `com.unity.modules.unitywebrequesttexture` | Automatic, built into Unity | Photo downloads |
+| `com.unity.modules.imageconversion` | Automatic, built into Unity | Photo bytes |
+| `com.apple.unityplugin.gamekit` | RiseOn registry, only for iOS on macOS | Game Center |
 
-Android projects use Unity's SDK/toolchain and Auth's Play Games setup. iOS projects retain the Apple baseline above. Windows does not pull Apple SDKs automatically because the vendor's native hooks do not support that host.
+The `ODIN_INSPECTOR_4_1` scripting symbol must be defined. Desktop players return `Unsupported`.
+
+Android uses the Play Games setup of Auth.
+
+iOS: install Apple's `com.apple.unityplugin.gamekit` package as described in the [Auth README](https://github.com/riseongamestudio/Auth/blob/main/README.md). Windows projects do not need it and must not add it.
 
 ## Installation
 
-Configure the registries below and add the package to `Packages/manifest.json`:
+Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep the registries and packages the project already has.
 
 <!-- riseon:self-install -->
 ```json
-"com.riseon.leaderboard": "4.0.7"
+{
+  "scopedRegistries": [
+    { "name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon"] },
+    { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
+  ],
+  "dependencies": {
+    "com.riseon.leaderboard": "4.0.7"
+  }
+}
 ```
 <!-- /riseon:self-install -->
 
-```json
-"scopedRegistries": [
-  {
-    "name": "RiseOn",
-    "url": "https://upm.riseongamestudio.com",
-    "scopes": ["com.riseon", "com.google.play.games"]
-  },
-  {
-    "name": "OpenUPM",
-    "url": "https://package.openupm.com",
-    "scopes": ["com.google", "com.cysharp", "com.annulusgames"]
-  }
-]
-```
+Git: in Package Manager, choose **Add package from git URL** and enter `https://github.com/riseongamestudio/Leaderboard.git`. Keep the registries above: the dependencies come from them.
 
-Package development can use `https://github.com/riseongamestudio/Leaderboard.git` or `file:<checkout folder>/Leaderboard`. iOS developers follow the [official Apple native build instructions](https://github.com/apple/unityplugins/blob/27.0/Documentation/BuildScript.md) and add the correct two tarballs/local packages to the macOS project's manifest. An unbuilt source tarball is not a runnable artifact. The repository URL in package metadata is `https://github.com/riseongamestudio/Leaderboard.git`.
+Local: set the dependency to a `file:` path, `"com.riseon.leaderboard": "file:D:/path/to/Leaderboard"`. Keep the registries above: the dependencies come from them.
 
 ## Before Google Play Games is set up
 
@@ -154,7 +153,7 @@ Resolve ROLB001 when directly calling wrapped leaderboard APIs. A local justifie
 | [Tests](Tests/README.md) | Reviewers running Unity, analyzer, and artifact checks |
 | [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v4.0.7/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
 
-The tested dependency baseline includes Core 8.0.21 from RiseOn. Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
+Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
 
 ## Change log
 
@@ -176,7 +175,7 @@ Distributors retain [MIT](LICENSE.md) and the separate Google/Apple SDK licenses
 
 ## Headless authoring
 
-Core 8.0.21 exposes typed local actions with empty `{}` input:
+Core exposes typed local actions with empty `{}` input:
 
 - `leaderboard.settings.create`: create official settings when absent; existing settings are retained.
 - `leaderboard.catalog.validate`: validate the current authored definitions, applied history and generated ownership without writing.
