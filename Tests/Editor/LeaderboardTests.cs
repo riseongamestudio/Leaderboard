@@ -5,8 +5,10 @@ using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 using RiseOn.Auth;
+using RiseOn.Core;
 using RiseOn.Leaderboard.Editor;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -38,7 +40,7 @@ namespace RiseOn.Leaderboard.Tests {
             authPlatform = Activator.CreateInstance(adapterType, BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { (object)platform, Enum.Parse(scenarioType, "Success") }, null);
             var sessionType = authAssembly.GetType("RiseOn.Auth.AuthSession");
             var session = Activator.CreateInstance(sessionType, BindingFlags.NonPublic | BindingFlags.Instance, null, new[] { authPlatform, (object)AuthSdk.State.Generation, null }, null);
-            typeof(AuthSdk).GetField("session", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, session);
+            AuthMethod("Adopt").Invoke(null, new[] { session });
             var task = (Task)sessionType.GetMethod("Connect", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(session, new object[] { false });
             adapterType.GetMethod("Complete", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(authPlatform, new[] { Enum.Parse(scenarioType, "Success") });
             Assert.That(task.IsCompleted, Is.True); Assert.That(AuthSdk.State.Status, Is.EqualTo(AuthStatus.SignedIn));
@@ -107,7 +109,7 @@ namespace RiseOn.Leaderboard.Tests {
         }
         [TestCase(-11)] [TestCase(101)] public async Task InvalidScoreNeverDispatches(long value) { Assert.That((await LeaderboardSdk.SubmitAsync(key, value)).Code, Is.EqualTo(LeaderboardCode.InvalidScore)); }
         [TestCase(0)] [TestCase(-1)] public async Task InvalidMetadataNeverDispatches(int value) { Assert.That((await LeaderboardSdk.SubmitAsync(key, 1, value)).Code, Is.EqualTo(LeaderboardCode.InvalidMetadata)); }
-        [TestCase(1)] [TestCase(int.MaxValue)] public async Task MetadataRoundTrip(int metadata) { Assert.That((await LeaderboardSdk.SubmitAsync(key, 20, metadata)).Succeeded, Is.True); Assert.That((await LeaderboardSdk.LoadTopAsync(key, 2)).Value.OwnEntry.Metadata, Is.EqualTo(metadata)); }
+        [TestCase(1)] [TestCase(int.MaxValue)] public async Task MetadataRoundTrip(int metadata) { Assert.That((await LeaderboardSdk.SubmitAsync(key, 20, metadata)).IsSuccess, Is.True); Assert.That((await LeaderboardSdk.LoadTopAsync(key, 2)).Value.OwnEntry.Metadata, Is.EqualTo(metadata)); }
         [Test] public async Task NullMetadataRoundTrip() { await LeaderboardSdk.SubmitAsync(key, 3); Assert.That((await LeaderboardSdk.LoadTopAsync(key, 1)).Value.OwnEntry.Metadata, Is.Null); }
         [TestCase(0)] [TestCase(26)] public async Task CountCap(int count) { Assert.That((await LeaderboardSdk.LoadTopAsync(key, count)).Code, Is.EqualTo(LeaderboardCode.InvalidArgument)); }
         [Test] public async Task PagesKeepExtraRowsAndEnd() {
@@ -157,10 +159,15 @@ namespace RiseOn.Leaderboard.Tests {
                 typeof(AuthSdk).Assembly.GetType("RiseOn.Auth.AuthThread").GetMethod("Capture", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
                 simulation.scenario = LeaderboardScenario.Pending; using var cancel = new CancellationTokenSource();
                 var pending = LeaderboardSdk.LoadTopAsync(key, 1, token: cancel.Token); cancel.Cancel();
-                Assert.That((await pending).Code, Is.EqualTo(LeaderboardCode.Canceled)); simulation.CompletePending();
+                try { await pending; Assert.Fail("A canceled wait must throw."); } catch (OperationCanceledException) { }
+                simulation.CompletePending();
             }
         }
-        [Test] public async Task CanceledBeforeDispatch() { using var cancel = new CancellationTokenSource(); cancel.Cancel(); Assert.That((await LeaderboardSdk.SubmitAsync(key, 1, token: cancel.Token)).Code, Is.EqualTo(LeaderboardCode.Canceled)); }
+        [Test] public async Task CanceledBeforeDispatch() {
+            using var cancel = new CancellationTokenSource(); cancel.Cancel(); simulation.scenario = LeaderboardScenario.Pending;
+            try { await LeaderboardSdk.SubmitAsync(key, 1, token: cancel.Token); Assert.Fail("A canceled call must throw."); } catch (OperationCanceledException) { }
+            Assert.That(simulation.PendingSubmitCount, Is.Zero);
+        }
         [Test] public async Task UnknownSubmitDoesNotInventBest() { simulation.scenario = LeaderboardScenario.UnknownSubmit; Assert.That((await LeaderboardSdk.SubmitAsync(key, 1)).Code, Is.EqualTo(LeaderboardCode.UnknownOutcome)); }
         [Test] public async Task WorseScoreDoesNotReplaceBestMetadataInSimulation() {
             await LeaderboardSdk.SubmitAsync(key, 20, 1); await LeaderboardSdk.SubmitAsync(key, 10, 2);
@@ -168,7 +175,7 @@ namespace RiseOn.Leaderboard.Tests {
         }
         [Test] public async Task ExpiredFriendsRAMInvalidatesCopiesAndCursors() {
             var page = await LeaderboardSdk.LoadTopAsync(key, 1, BoardScope.Friends); var invalidations = 0;
-            using var observer = LeaderboardSdk.ObserveInvalidated(() => invalidations++);
+            Action observer = () => invalidations++; LeaderboardSdk.Invalidated += observer;
             typeof(LeaderboardSdk).GetField("friendsExpires", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, DateTimeOffset.UtcNow.AddSeconds(-1));
             LeaderboardSdk.Tick(); Assert.That(invalidations, Is.EqualTo(1)); Assert.That((await LeaderboardSdk.LoadMoreAsync(page.Value.Next)).Code, Is.EqualTo(LeaderboardCode.StaleCursor));
         }
@@ -181,9 +188,16 @@ namespace RiseOn.Leaderboard.Tests {
             var result = await LeaderboardSdk.Boot.ExecuteAsync(null, CancellationToken.None);
             Assert.That(result.Outcome, Is.EqualTo(RiseOn.Bootstrap.BootOutcome.Failed));
             Assert.That(result.Failure.Message, Does.Contain("Run AuthSdk.Boot"));
-            Assert.That(LeaderboardSdk.IsInitialized, Is.False);
+            Assert.That(LeaderboardSdk.IsReady, Is.False);
         }
-        [Test] public async Task NotInitializedDoesNotInitialize() { LeaderboardSdk.Shutdown(); Assert.That((await LeaderboardSdk.LoadTopAsync(key, 1)).Code, Is.EqualTo(LeaderboardCode.NotInitialized)); Assert.That(LeaderboardSdk.IsInitialized, Is.False); }
+        [Test] public async Task CallBeforeBootWaitsAndDoesNotInitialize() {
+            LeaderboardSdk.Shutdown(); using var cancel = new CancellationTokenSource();
+            var pending = LeaderboardSdk.LoadTopAsync(key, 1, token: cancel.Token).AsTask();
+            Assert.That(pending.IsCompleted, Is.False); Assert.That(LeaderboardSdk.IsReady, Is.False);
+            cancel.Cancel();
+            try { await pending; Assert.Fail("A canceled wait must throw."); } catch (OperationCanceledException) { }
+            Assert.That(LeaderboardSdk.IsReady, Is.False);
+        }
         [Test] public async Task AuthLossBlocksAllOperationsAndInvalidatesCursor() {
             var page = await LeaderboardSdk.LoadTopAsync(key, 1);
             authPlatform.GetType().GetMethod("Lose", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(authPlatform, null);
@@ -220,12 +234,12 @@ namespace RiseOn.Leaderboard.Tests {
                 var first = LeaderboardSdk.LoadTopAsync(context.key, 1, timeSpan: BoardTimeSpan.Daily);
                 while (adapter.loads < 1) await Task.Yield();
                 var second = LeaderboardSdk.LoadTopAsync(context.key, 1, timeSpan: BoardTimeSpan.Weekly);
-                adapter.first.SetResult(new(new(LeaderboardCode.Success, "Load", AuthPlatform.Android), new NativePage { rows = new[] { new NativeRow { score = 1, rank = 1 } }, next = 10L }));
+                adapter.first.TrySetResult(Result<NativePage, LeaderboardCode>.Success(new NativePage { rows = new[] { new NativeRow { score = 1, rank = 1 } }, next = 10L }, LeaderboardCode.Success));
                 var oldPage = await first;
                 var newPage = await second;
                 UnityEngine.Debug.Log($"REVIEW_QUERY_RACE old={oldPage.Code} new={newPage.Code} loads={adapter.loads}");
-                Assert.That(newPage.Succeeded, Is.True);
-                Assert.That(oldPage.Value, Is.Null);
+                Assert.That(newPage.IsSuccess, Is.True);
+                Assert.That(oldPage.TryGetValue(out var stale), Is.False); Assert.That(stale, Is.Null);
                 Assert.That(adapter.released, Is.EqualTo(new object[] { 10L }), "The discarded continuation must be released exactly once.");
                 var tokens = (Dictionary<Guid, List<object>>)typeof(LeaderboardSdk).GetField("continuations", BindingFlags.NonPublic | BindingFlags.Static).GetValue(null);
                 Assert.That(tokens.ContainsKey(context.key.Id), Is.False, "The discarded continuation must not enter the cache.");
@@ -235,14 +249,14 @@ namespace RiseOn.Leaderboard.Tests {
         private sealed class ControlledPlatform : ILeaderboardPlatform {
             internal int loads;
             internal readonly List<object> released = new();
-            internal readonly TaskCompletionSource<LeaderboardResult<NativePage>> first = new();
-            public Task<LeaderboardResult<NativePage>> Load(BoardDefinition definition, BoardQuery query, object continuation, string occurrence) {
+            internal readonly UniTaskCompletionSource<Result<NativePage, LeaderboardCode>> first = new();
+            public UniTask<Result<NativePage, LeaderboardCode>> Load(BoardDefinition definition, BoardQuery query, object continuation, string occurrence) {
                 loads++;
-                return loads is 1 ? first.Task : Task.FromResult(new LeaderboardResult<NativePage>(new(LeaderboardCode.Success, "Load", AuthPlatform.Android), new NativePage { rows = new[] { new NativeRow { score = 2, rank = 1 } } }));
+                return loads is 1 ? first.Task : UniTask.FromResult(Result<NativePage, LeaderboardCode>.Success(new NativePage { rows = new[] { new NativeRow { score = 2, rank = 1 } } }, LeaderboardCode.Success));
             }
-            public Task<LeaderboardResult> Submit(BoardDefinition definition, long score, int? metadata) { return Task.FromResult(new LeaderboardResult(LeaderboardCode.Success, "Submit", AuthPlatform.Android)); }
-            public Task<LeaderboardResult> Show(BoardDefinition definition, BoardQuery query) { return Task.FromResult(new LeaderboardResult(LeaderboardCode.Closed, "Show", AuthPlatform.Android)); }
-            public Task<LeaderboardResult> RequestFriendsAccess() { return Task.FromResult(new LeaderboardResult(LeaderboardCode.Granted, "Consent", AuthPlatform.Android)); }
+            public UniTask<Result<LeaderboardCode>> Submit(BoardDefinition definition, long score, int? metadata) { return UniTask.FromResult(LeaderboardFailure.Success()); }
+            public UniTask<Result<LeaderboardCode>> Show(BoardDefinition definition, BoardQuery query) { return UniTask.FromResult(LeaderboardFailure.Success(LeaderboardCode.Closed)); }
+            public UniTask<Result<LeaderboardCode>> RequestFriendsAccess() { return UniTask.FromResult(LeaderboardFailure.Success(LeaderboardCode.Granted)); }
             public void Release(object value) { released.Add(value); }
             public void Invalidate() { }
             public void Dispose() { }

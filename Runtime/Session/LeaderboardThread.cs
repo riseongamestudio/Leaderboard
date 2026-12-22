@@ -16,15 +16,5 @@ namespace RiseOn.Leaderboard {
             var target = context ?? throw new InvalidOperationException("Leaderboard main thread has not been captured.");
             target.Post(_ => action(), null);
         }
-        internal static T Call<T>(Func<T> action) {
-            if (IsMain) return action();
-            if (context == null) throw new InvalidOperationException("Run Leaderboard from Unity after its main thread context has been captured.");
-            if (IsMain) return action();
-            T result = default; Exception failure = null;
-            context.Send(_ => { try { result = action(); } catch (Exception error) { failure = error; } }, null);
-            if (failure != null) throw failure;
-            return result;
-        }
-        internal static Task<T> Run<T>(Func<Task<T>> action) { return Call(action); }
     }
 }

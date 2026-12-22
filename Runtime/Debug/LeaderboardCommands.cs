@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using static RiseOn.Leaderboard.LeaderboardSdk;
 using RiseOn.Auth;
+using RiseOn.Core;
 using RiseOn.Debug;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -27,12 +28,12 @@ namespace RiseOn.Leaderboard {
                 second.style.display = definition.fields.Count is 2 ? DisplayStyle.Flex : DisplayStyle.None;
                 if (definition.fields.Count is 2) second.label = definition.fields[1].symbol + " (" + definition.fields[1].unit + ")";
                 metadata.style.display = hasMetadata.value ? DisplayStyle.Flex : DisplayStyle.None;
-                confirm.value = false; next = null; state.text = $"{AuthSdk.State.Platform} · {AuthSdk.State.Status} · generation {AuthSdk.State.Generation} · initialized {IsInitialized}";
+                confirm.value = false; next = null; state.text = $"{AuthSdk.State.Platform} · {AuthSdk.State.Status} · generation {AuthSdk.State.Generation} · ready {IsReady}";
             }
             BoardKey<long[]> Key() { var definition = definitions.boards[boards.index]; return BoardKey<long[]>.FromCatalog(definition.guid, definition.DefinitionVersion, values => values, values => values); }
-            void Page(LeaderboardResult<BoardPage<long[]>> result) {
-                output.text = result.Status.ToString(); next = result.Value?.Next;
-                if (result.Value != null) foreach (var row in result.Value.Entries) output.text += $"\nRank {row.Rank?.ToString() ?? "unknown"} · raw {row.RawScore} · metadata {row.Metadata?.ToString() ?? "none"} · {row.Flags}";
+            void Page(Result<BoardPage<long[]>, LeaderboardCode> result) {
+                output.text = result.ToString(); next = result.IsSuccess ? result.Value.Next : null;
+                if (result.IsSuccess) foreach (var row in result.Value.Entries) output.text += $"\nRank {row.Rank?.ToString() ?? "unknown"} · raw {row.RawScore} · metadata {row.Metadata?.ToString() ?? "none"} · {row.Flags}";
             }
             root.Add(new Button(async () => Page(await LoadTopAsync(Key(), count.value, (BoardScope)scope.value, (BoardTimeSpan)time.value))) { text = "Load top" });
             root.Add(new Button(async () => Page(await LoadAroundMeAsync(Key(), count.value, (BoardScope)scope.value, (BoardTimeSpan)time.value))) { text = "Load around me" });
@@ -45,9 +46,9 @@ namespace RiseOn.Leaderboard {
                 output.text = (await SubmitAsync(Key(), definition.fields.Count is 1 ? new[] { first.value } : new[] { first.value, second.value }, hasMetadata.value ? metadata.value : null)).ToString();
             }) { text = "Submit test score" });
             boards.RegisterValueChangedCallback(_ => Refresh()); scope.RegisterValueChangedCallback(_ => Refresh()); time.RegisterValueChangedCallback(_ => Refresh()); hasMetadata.RegisterValueChangedCallback(_ => { metadata.style.display = hasMetadata.value ? DisplayStyle.Flex : DisplayStyle.None; });
-            IDisposable auth = null, invalidation = null;
-            root.RegisterCallback<AttachToPanelEvent>(_ => { auth = AuthSdk.ObserveState(_ => Refresh()); invalidation = ObserveInvalidated(Refresh); });
-            root.RegisterCallback<DetachFromPanelEvent>(_ => { auth?.Dispose(); invalidation?.Dispose(); }); Refresh(); return root;
+            Action<AuthState> auth = _ => Refresh(); Action invalidation = Refresh;
+            root.RegisterCallback<AttachToPanelEvent>(_ => { AuthSdk.StateChanged += auth; Invalidated += invalidation; Refresh(); });
+            root.RegisterCallback<DetachFromPanelEvent>(_ => { AuthSdk.StateChanged -= auth; Invalidated -= invalidation; }); Refresh(); return root;
         }
     }
 }

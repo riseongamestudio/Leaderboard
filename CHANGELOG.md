@@ -5,6 +5,10 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 - **Breaking:** needs RiseOn.Bootstrap 7, whose boot steps return `UniTask`.
+- **Breaking:** `LeaderboardResult`, `LeaderboardResult<T>` and `LeaderboardError` -> `RiseOn.Core.Result<LeaderboardCode>`, `Result<T, LeaderboardCode>` and `ResultError` (`Succeeded` -> `IsSuccess`, `Status.Code` -> `Code`, `Platform` removed). Reading `Value` of a failed result throws.
+- **Breaking:** calls return `UniTask`, and canceling the token throws `OperationCanceledException`, also after a submit was sent.
+- **Breaking:** `IsInitialized` -> `IsReady`; `ObserveInvalidated(callback)` -> the `Invalidated` event.
+- Calls made before Boot wait for it.
 - Fixed: on Android the game could close when Play Games returned an empty answer.
 - No App Open ad follows the leaderboard screen or the friend access prompt.
 - The link to Bootstrap is the shared one, in the same place on every settings page.

@@ -71,11 +71,11 @@ Auth LocalOnly makes operations return NotAuthenticated. If Auth is signed in bu
 
 ## Overview
 
-Games inspect `LeaderboardResult<T>.Succeeded`, Value, and Error, including native Code, Operation, Platform, Message, VendorDomain, and VendorCode. Operations without data return LeaderboardResult; its default value is NotInitialized and unsuccessful. The changelog records the 1.0.0 public-result and asset-path migration.
+Loads return `RiseOn.Core.Result<BoardPage<T>, LeaderboardCode>`; other operations return `Result<LeaderboardCode>`. Check `IsSuccess`, then read `Value`, or `Code` and `Error` (Operation, Message, VendorDomain, VendorCode, Exception) on failure; reading `Value` of a failed result throws. Success, Presented, Closed and Granted are the successful codes. Calls return `UniTask`, and canceling the token throws `OperationCanceledException`. `LeaderboardSdk.IsReady` is true after Boot.
 
 Editor simulation shares one UI Toolkit dock with Auth and Friend. Only the selected tab accepts input. **Bring controls forward** raises it to order 32767; the pack's Overlay order applies when selecting its tab again. Controls scroll in narrow windows. **Hide simulation controls** in Auth/Friend or **Close simulated native UI** in Leaderboard closes that pack's controls.
 
-AuthSdk.Boot precedes dependent boot steps. ConnectAsync before Auth Boot returns NotStarted. Desktop/WebGL returns Unsupported and Boot returns NotApplicable with a reason; each pack reports unsupported initialization once.
+AuthSdk.Boot precedes dependent boot steps. A call made before Boot finishes waits for it; if Boot fails or the platform is unsupported it returns that code. Desktop/WebGL returns Unsupported and Boot returns NotApplicable with a reason; each pack reports unsupported initialization once.
 
 Open **Project Settings > RiseOn > Leaderboard** or **RiseOn/Leaderboard/Settings**. An empty catalog is valid authoring; Add does not invent console IDs. Configure console sort direction, each field's direction, finite bounds, integer units, Android/iOS mappings, and Classic/Recurring. Configure Best Score on the iOS console; the pack does not change it.
 
@@ -96,7 +96,7 @@ using RiseOn.Leaderboard.Generated;
 var submitted = await LeaderboardSdk.SubmitAsync(Boards.Points, 120L, metadata: 7, token: token);
 var loaded = await LeaderboardSdk.LoadTopAsync(Boards.Points, 25,
     BoardScope.Global, BoardTimeSpan.AllTime, token);
-if (loaded.Succeeded) {
+if (loaded.IsSuccess) {
     foreach (var entry in loaded.Value.Entries) {
         if ((entry.Flags & BoardRowFlags.InvalidScoreEncoding) is BoardRowFlags.None) {
             long score = entry.Score;
@@ -113,17 +113,36 @@ Top/AroundMe count is **1-25**. Keep the complete returned page even if the SDK 
 
 Check result codes and row flags before reading data. Invalid encoding preserves RawScore/rank and throws when Score is read. Metadata, when present, must be **1..int.MaxValue**; null omits it. Out-of-range tag/context becomes null with InvalidMetadata, preserving score/rank.
 
-The game decides how to handle UnknownOutcome. Canceling after a submit is dispatched cannot confirm whether the server received it. Presented confirms presentation only; Closed requires a close callback. Native UI and ACKs do not prove a new best score or rank.
+The game decides how to handle UnknownOutcome. Canceling after a submit is dispatched throws, and cannot confirm whether the server received it. Presented confirms presentation only; Closed requires a close callback. Native UI and ACKs do not prove a new best score or rank.
 
 BoardScope.Friends works without the Friend package. On ConsentRequired, expose a button calling RequestFriendsAccessAsync(), then reload after Granted. Android obtains a fresh resolution for the same board/anchor/count/time span. iOS returns Unsupported for the separate permission request. Denied/Restricted never silently switches to Global.
 
 Daily/Weekly/AllTime follow platform semantics: PGS resets at UTC-7; Game Center Classic uses today/week/allTime. Recurring Game Center boards accept AllTime only and lock cursors to the current occurrence. These filters are not a season/history API.
 
-ObserveInvalidated tells games to discard retained rows, players, photos, cursors, and derived data. The pack stores only RAM state, without a persistent leaderboard cache. Account changes, a newer query on the same board, Friend access changes, or RAM expiry stale cursors. Friend invalidation currently clears all cursors to release native buffers consistently. Do not persist cursors or extend stale data after refresh fails.
+The `LeaderboardSdk.Invalidated` event tells games to discard retained rows, players, photos, cursors, and derived data. The pack stores only RAM state, without a persistent leaderboard cache. Account changes, a newer query on the same board, Friend access changes, or RAM expiry stale cursors. Friend invalidation currently clears all cursors to release native buffers consistently. Do not persist cursors or extend stale data after refresh fails.
 
 Testers use Debug's **Leaderboard / Manage platform boards** for board/scope/time/count, Top/Around/Next/Show, and results. Confirm the account before each test submit. The panel has no reward/reset-score action. Editor settings supply scenarios labeled **Simulation**.
 
 Resolve ROLB001 when directly calling wrapped leaderboard APIs. A local justified pragma may suppress it. The analyzer does not cover reflection, arbitrary Java/Swift, or all interprocedural data flow.
+
+## Errors
+
+| Code | Meaning | What to do |
+|---|---|---|
+| Success / Presented / Closed / Granted | The call worked | Use the result |
+| NotInitialized | Leaderboard Boot did not start | Add Leaderboard to the boot plan and check `BootstrapSdk.Report` |
+| NotAuthenticated | No signed-in player | Call `AuthSdk.ConnectAsync` |
+| ConsentRequired | Friends access is not granted | Call `RequestFriendsAccessAsync` from a button |
+| Denied / Restricted | Friends access is refused | Keep the Global scope as a separate choice |
+| Unsupported | The platform cannot do this | Hide the feature |
+| Unavailable | The platform or setup could not serve the request | Retry later; check `Error.Message` |
+| Configuration | The catalog or settings are wrong | Apply catalog and outputs in Project Settings |
+| Busy | The same request is running | Wait for it |
+| StaleCursor / OwnerChanged | The list or player changed | Load the first page again |
+| InvalidScore / InvalidMetadata / InvalidArgument | An argument is wrong | Fix the call |
+| UnknownOutcome | A submit was not confirmed | Load the board before submitting again |
+| Unranked | The player has no score | Submit one first |
+| Canceled | The player or platform canceled | Offer the action again |
 
 ## Components
 

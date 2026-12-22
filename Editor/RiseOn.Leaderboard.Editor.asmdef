@@ -2,6 +2,8 @@
   "name": "RiseOn.Leaderboard.Editor",
   "rootNamespace": "RiseOn.Leaderboard.Editor",
   "references": [
+    "UniTask",
+    "RiseOn.Core",
     "RiseOn.Bootstrap.Editor",
     "RiseOn.Leaderboard",
     "RiseOn.Auth",

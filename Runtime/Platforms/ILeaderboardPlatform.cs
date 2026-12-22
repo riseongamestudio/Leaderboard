@@ -1,6 +1,7 @@
 ﻿using System;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
+using RiseOn.Core;
 namespace RiseOn.Leaderboard {
     internal readonly struct BoardQuery {
         internal readonly int count;
@@ -24,18 +25,18 @@ namespace RiseOn.Leaderboard {
         internal bool? stale;
     }
     internal interface ILeaderboardPlatform : IDisposable {
-        Task<LeaderboardResult> Submit(BoardDefinition board, long score, int? metadata);
-        Task<LeaderboardResult<NativePage>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence);
-        Task<LeaderboardResult> Show(BoardDefinition board, BoardQuery query);
-        Task<LeaderboardResult> RequestFriendsAccess();
+        UniTask<Result<LeaderboardCode>> Submit(BoardDefinition board, long score, int? metadata);
+        UniTask<Result<NativePage, LeaderboardCode>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence);
+        UniTask<Result<LeaderboardCode>> Show(BoardDefinition board, BoardQuery query);
+        UniTask<Result<LeaderboardCode>> RequestFriendsAccess();
         void Release(object continuation);
         void Invalidate();
     }
     internal sealed class UnsupportedPlatform : ILeaderboardPlatform {
-        public Task<LeaderboardResult> Submit(BoardDefinition board, long score, int? metadata) { return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.Unsupported, "Submit")); }
-        public Task<LeaderboardResult<NativePage>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence) { return Task.FromResult(new LeaderboardResult<NativePage>(LeaderboardResult.Fail(LeaderboardCode.Unsupported, "Load"))); }
-        public Task<LeaderboardResult> Show(BoardDefinition board, BoardQuery query) { return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.Unsupported, "Show")); }
-        public Task<LeaderboardResult> RequestFriendsAccess() { return Task.FromResult(LeaderboardResult.Fail(LeaderboardCode.Unsupported, "RequestFriendsAccess")); }
+        public UniTask<Result<LeaderboardCode>> Submit(BoardDefinition board, long score, int? metadata) { return UniTask.FromResult(LeaderboardFailure.Of(LeaderboardCode.Unsupported, "Submit")); }
+        public UniTask<Result<NativePage, LeaderboardCode>> Load(BoardDefinition board, BoardQuery query, object continuation, string occurrence) { return UniTask.FromResult(LeaderboardFailure.Of<NativePage>(LeaderboardCode.Unsupported, "Load")); }
+        public UniTask<Result<LeaderboardCode>> Show(BoardDefinition board, BoardQuery query) { return UniTask.FromResult(LeaderboardFailure.Of(LeaderboardCode.Unsupported, "Show")); }
+        public UniTask<Result<LeaderboardCode>> RequestFriendsAccess() { return UniTask.FromResult(LeaderboardFailure.Of(LeaderboardCode.Unsupported, "RequestFriendsAccess")); }
         public void Release(object continuation) { }
         public void Invalidate() { }
         public void Dispose() { }
