@@ -2,6 +2,7 @@
   "name": "RiseOn.Leaderboard",
   "rootNamespace": "RiseOn.Leaderboard",
   "references": [
+    "UniTask",
     "RiseOn.Auth",
     "RiseOn.Bootstrap",
     "RiseOn.Core",
