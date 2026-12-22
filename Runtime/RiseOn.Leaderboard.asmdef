@@ -4,6 +4,7 @@
   "references": [
     "RiseOn.Auth",
     "RiseOn.Bootstrap",
+    "RiseOn.Core",
     "RiseOn.Debug"
   ],
   "includePlatforms": [],

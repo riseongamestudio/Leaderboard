@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using RiseOn.Auth;
 using RiseOn.Bootstrap;
+using RiseOn.Core;
 using UnityEngine;
 namespace RiseOn.Leaderboard {
     public static partial class LeaderboardSdk {
@@ -165,13 +166,13 @@ namespace RiseOn.Leaderboard {
                 const string operation = "Show"; var ready = await Guard(operation, token); if (!ready.Succeeded) return Record(ready);
                 var board = Resolve(key); if (board == null) return Record(MissingBoard(operation));
                 var query = new BoardQuery(1, scope, timeSpan); var valid = Validate(board, query, operation); if (!valid.Succeeded) return Record(valid);
-                return Record(await Await(provider.Show(board, query), AuthSdk.State.Generation, epoch, operation, token));
+                return Record(await Await(PlannedLeave.During(provider.Show(board, query)), AuthSdk.State.Generation, epoch, operation, token));
             });
         }
         public static Task<LeaderboardResult> RequestFriendsAccessAsync(CancellationToken token = default) {
             return LeaderboardThread.Run(async () => {
                 const string operation = "RequestFriendsAccess"; var ready = await Guard(operation, token); if (!ready.Succeeded) return Record(ready);
-                var result = await Await(provider.RequestFriendsAccess(), AuthSdk.State.Generation, epoch, operation, token);
+                var result = await Await(PlannedLeave.During(provider.RequestFriendsAccess()), AuthSdk.State.Generation, epoch, operation, token);
                 if (result.Code is LeaderboardCode.Granted or LeaderboardCode.Denied or LeaderboardCode.Restricted) Invalidate(true);
                 return Record(result);
             });

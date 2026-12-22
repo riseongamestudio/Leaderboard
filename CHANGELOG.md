@@ -4,6 +4,8 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- No App Open ad follows the leaderboard screen or the friend access prompt.
+
 ## [4.0.7] - 2026-12-20
 
 ### Fixed
