@@ -64,6 +64,7 @@ namespace RiseOn.Leaderboard.Editor {
                 foreach (var issue in validation.ForDraw(settings, EditorUserBuildSettings.activeBuildTarget)) issue.Draw();
                 if (error != null) EditorGUILayout.HelpBox(error, MessageType.Error);
                 if (message != null) EditorGUILayout.HelpBox(message, MessageType.Info);
+                RiseOn.Bootstrap.Editor.BootSettingsNavigation.DrawLink(LeaderboardSdk.Boot);
                 if (settings == null) return;
                 if (tree == null || drawn != settings) { tree?.Dispose(); drawn = settings; tree = PropertyTree.Create(settings); fieldRows.Clear(); restored.Clear(); }
                 tree.UpdateTree();
@@ -121,9 +122,6 @@ namespace RiseOn.Leaderboard.Editor {
                 if (GUILayout.Button(LeaderboardActions.DiscardCatalog)) Run(() => {
                     if (EditorUtility.DisplayDialog(LeaderboardActions.DiscardCatalog, "Choose " + LeaderboardActions.DiscardCatalog + " to drop catalog edits and reverse only the pending source rename? Previously applied assets, generated code and Boot settings are retained.", LeaderboardActions.DiscardCatalog, "Keep editing")) { Revert(settings); preview = null; }
                 });
-                using (var section = Section.Foldout("Leaderboard.Boot", "Bootstrap", "Add LeaderboardSdk.Boot once. Requires AuthSdk.Boot; LocalOnly leaves the adapter ready.")) {
-                    if (section.Open) { if (GUILayout.Button("Open Bootstrap")) SettingsService.OpenProjectSettings("Project/RiseOn/Bootstrap"); }
-                }
                 LeaderboardSimulation.DrawSettings();
             }
 

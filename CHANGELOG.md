@@ -4,6 +4,8 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+- The link to Bootstrap is the shared one, in the same place on every settings page.
+
 ## [4.0.7] - 2026-12-20
 
 ### Fixed
