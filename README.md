@@ -89,23 +89,29 @@ Include AuthSdk.Boot and LeaderboardSdk.Boot in the boot plan. Leaderboard decla
 Add a Points board, choose **Apply catalog and outputs**, and wait for compilation:
 
 ```csharp
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using RiseOn.Leaderboard;
 using RiseOn.Leaderboard.Generated;
 
-var submitted = await LeaderboardSdk.SubmitAsync(Boards.Points, 120L, metadata: 7, token: token);
-var loaded = await LeaderboardSdk.LoadTopAsync(Boards.Points, 25,
-    BoardScope.Global, BoardTimeSpan.AllTime, token);
-if (loaded.IsSuccess) {
-    foreach (var entry in loaded.Value.Entries) {
-        if ((entry.Flags & BoardRowFlags.InvalidScoreEncoding) is BoardRowFlags.None) {
-            long score = entry.Score;
+public sealed class Scores  {
+    // Boards.Points is a board of your Leaderboard catalog.
+    public static async UniTask SubmitAndShowAsync(CancellationToken token) {
+        var submitted = await LeaderboardSdk.SubmitAsync(Boards.Points, 120L, metadata: 7, token: token);
+        var loaded = await LeaderboardSdk.LoadTopAsync(Boards.Points, 25, BoardScope.Global, BoardTimeSpan.AllTime, token);
+        if (loaded.IsSuccess) {
+            foreach (var entry in loaded.Value.Entries) {
+                if ((entry.Flags & BoardRowFlags.InvalidScoreEncoding) is BoardRowFlags.None) {
+                    long score = entry.Score;
+                }
+            }
+            if (loaded.Value.Next != null) {
+                var more = await LeaderboardSdk.LoadMoreAsync(loaded.Value.Next, token);
+            }
         }
-    }
-    if (loaded.Value.Next != null) {
-        var more = await LeaderboardSdk.LoadMoreAsync(loaded.Value.Next, token);
+        var shown = await LeaderboardSdk.ShowAsync(Boards.Points, token: token);
     }
 }
-var shown = await LeaderboardSdk.ShowAsync(Boards.Points, token: token);
 ```
 
 Top/AroundMe count is **1-25**. Keep the complete returned page even if the SDK returns more rows; only Next == null confirms the end. LoadAroundMeAsync returns Unranked when there is no own score. Rank is nullable native data, never inferred from row index or player name.
