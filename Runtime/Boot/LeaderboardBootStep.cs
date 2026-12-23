@@ -8,12 +8,12 @@ namespace RiseOn.Leaderboard {
     internal sealed class LeaderboardBootStep : BootStep {
 
         public override string Name => "Leaderboard";
-        public override BootStepSettings CreateDefaults() { var settings = new BootStepSettings(); settings.Stages.Add(new(nameof(LeaderboardStage.Prepare), "Preparing leaderboards")); return settings; }
+        public override BootStepSettings CreateDefaults() { var settings = new BootStepSettings { Options = new BootFailureOptions() }; settings.Stages.Add(new(nameof(LeaderboardStage.Prepare), "Preparing leaderboards")); return settings; }
         public override void Declare(BootDeclaration declaration) { declaration.Requires(AuthSdk.Boot); declaration.Stages<LeaderboardStage>(); }
         public override UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             if (token.IsCancellationRequested) return UniTask.FromResult(BootResult.Canceled("Leaderboard boot canceled"));
             try { context?.Begin(LeaderboardStage.Prepare); context?.Indeterminate(); LeaderboardSdk.Initialize(); if (AuthSdk.State.Platform is AuthPlatform.Unsupported) return UniTask.FromResult(BootResult.NotApplicable("Leaderboard supports Android and iOS only", postcondition: true)); return UniTask.FromResult(BootResult.Succeeded("Leaderboard adapter ready")); }
-            catch (Exception error) { return UniTask.FromResult(BootResult.Failed(new BootFailure("RiseOn.Leaderboard", "Configuration", "Boot", "Leaderboard setup failed", error.Message, Array.Empty<BootAction>()))); }
+            catch (Exception error) { return UniTask.FromResult(BootResult.Failed(new BootFailure("RiseOn.Leaderboard", "Configuration", "Boot", "Leaderboard setup failed", error.Message, false))); }
         }
     }
 }
