@@ -188,16 +188,18 @@ namespace RiseOn.Leaderboard {
             var ready = await Guard(operation, token); if (!ready.IsSuccess) return Record(ready);
             var board = Resolve(key); if (board == null) return Record(MissingBoard(operation));
             var query = new BoardQuery(1, scope, timeSpan); var valid = Validate(board, query, operation); if (!valid.IsSuccess) return Record(valid);
-            return Record(await Await(PlannedLeave.During(provider.Show(board, query).AsTask()), AuthSdk.State.Generation, epoch, operation, token));
+            return Record(await Await(OverGame(() => provider.Show(board, query).AsTask()), AuthSdk.State.Generation, epoch, operation, token));
         }
         public static async UniTask<Result<LeaderboardCode>> RequestFriendsAccessAsync(CancellationToken token = default) {
             const string operation = "RequestFriendsAccess";
             if (await WaitForBoot(operation, token) is { } blocked) return Record(blocked);
             var ready = await Guard(operation, token); if (!ready.IsSuccess) return Record(ready);
-            var result = await Await(PlannedLeave.During(provider.RequestFriendsAccess().AsTask()), AuthSdk.State.Generation, epoch, operation, token);
+            var result = await Await(OverGame(() => provider.RequestFriendsAccess().AsTask()), AuthSdk.State.Generation, epoch, operation, token);
             if (result.Code is LeaderboardCode.Granted or LeaderboardCode.Denied or LeaderboardCode.Restricted) Invalidate(true);
             return Record(result);
         }
+        // The mark stays until the screen closed, also when the caller stops waiting.
+        private static async Task<T> OverGame<T>(Func<Task<T>> open) { using var leave = PlannedLeave.Begin(); return await open(); }
         // Null once Guard may decide. Otherwise Boot finished without an adapter, and this says why.
         private static async UniTask<Result<LeaderboardCode>> WaitForBoot(string operation, CancellationToken token) {
             await UniTask.SwitchToMainThread(token);

@@ -2,6 +2,10 @@
 
 Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.1] - 2026-12-24
+
+- Fixed: the player's way back from a leaderboard could count as a new visit and show an App Open ad. The pack now marks the screen before it opens.
+
 ## [6.0.0] - 2026-12-23
 
 - **Breaking:** needs RiseOn.Bootstrap 9. What happens when the step fails is now chosen in the step's own settings on the Bootstrap page. The default is to continue, as before.
