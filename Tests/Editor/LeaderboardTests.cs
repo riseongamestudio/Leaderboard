@@ -21,6 +21,7 @@ namespace RiseOn.Leaderboard.Tests {
         [SetUp] public void Setup() {
             UnityEngine.Debug.Log(TestContext.CurrentContext.Test.FullName);
             LeaderboardSdk.Shutdown();
+            account = SignedIn.GetValue(Device); SignedIn.SetValue(Device, "simulation-self");
             SetAuth(AuthPlatform.Android);
             board = new BoardDefinition { symbol = "Points", fields = new() { new ScoreField { min = -10, max = 100 } } };
             catalog = ScriptableObject.CreateInstance<LeaderboardCatalog>(); catalog.boards.Add(board);
@@ -28,8 +29,17 @@ namespace RiseOn.Leaderboard.Tests {
             simulation = new SimulationPlatform { scenario = LeaderboardScenario.Normal };
             LeaderboardSdk.Initialize(catalog, simulation);
         }
-        [TearDown] public void Cleanup() { LeaderboardSdk.Shutdown(); AuthMethod("Shutdown").Invoke(null, null); UnityEngine.Object.DestroyImmediate(catalog); }
+        [TearDown] public void Cleanup() { SignedIn.SetValue(Device, account); LeaderboardSdk.Shutdown(); AuthMethod("Shutdown").Invoke(null, null); UnityEngine.Object.DestroyImmediate(catalog); }
         private object authPlatform;
+        private object account;
+        // The accounts of the simulated device belong to the developer, so only the one in use changes, unsaved, until the test ends.
+        private static readonly Type deviceType = AppDomain.CurrentDomain.GetAssemblies().Single(a => a.GetName().Name is "RiseOn.Auth.Editor").GetType("RiseOn.Auth.Editor.AuthSimulationSettings");
+        private static object Device => deviceType.GetProperty("instance", BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy).GetValue(null);
+        private static FieldInfo SignedIn => deviceType.GetField("signedIn", BindingFlags.NonPublic | BindingFlags.Instance);
+        private void ChangeAccount(string id) {
+            SignedIn.SetValue(Device, id);
+            authPlatform.GetType().GetMethod("Follow", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(authPlatform, null);
+        }
         private static MethodInfo AuthMethod(string name) { return typeof(AuthSdk).GetMethod(name, BindingFlags.NonPublic | BindingFlags.Static); }
         private void SetAuth(AuthPlatform platform) {
             AuthMethod("Shutdown").Invoke(null, null);
@@ -200,7 +210,7 @@ namespace RiseOn.Leaderboard.Tests {
         }
         [Test] public async Task AuthLossBlocksAllOperationsAndInvalidatesCursor() {
             var page = await LeaderboardSdk.LoadTopAsync(key, 1);
-            authPlatform.GetType().GetMethod("Lose", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(authPlatform, null);
+            ChangeAccount("");
             Assert.That((await LeaderboardSdk.SubmitAsync(key, 1)).Code, Is.EqualTo(LeaderboardCode.NotAuthenticated));
             Assert.That((await LeaderboardSdk.LoadTopAsync(key, 1)).Code, Is.EqualTo(LeaderboardCode.NotAuthenticated));
             Assert.That((await LeaderboardSdk.ShowAsync(key)).Code, Is.EqualTo(LeaderboardCode.NotAuthenticated));
@@ -209,7 +219,7 @@ namespace RiseOn.Leaderboard.Tests {
         }
         [Test] public async Task AccountSwitchRejectsOldCursor() {
             var page = await LeaderboardSdk.LoadTopAsync(key, 1);
-            authPlatform.GetType().GetMethod("Switch", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(authPlatform, null);
+            ChangeAccount("simulation-other");
             Assert.That((await LeaderboardSdk.LoadMoreAsync(page.Value.Next)).Code, Is.EqualTo(LeaderboardCode.StaleCursor));
         }
         [Test] public async Task RecurringIOSRejectsDailyAndOccurrenceChange() {

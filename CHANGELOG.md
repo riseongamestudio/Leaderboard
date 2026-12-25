@@ -2,6 +2,12 @@
 
 Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.3] - 2026-12-25
+
+- The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.
+- Google Play Games now comes only through `com.riseon.auth`, so its version is set in one place.
+- Requires `com.riseon.auth` 11.0.0, where `AuthSdk.ConnectAsync` is now `AuthSdk.SignInAsync`.
+
 ## [6.0.2] - 2026-12-24
 
 - Fixed: a game with RiseOn.Core 9 could get an older Auth pack that does not compile with it. This version needs RiseOn.Auth 8.0.0.

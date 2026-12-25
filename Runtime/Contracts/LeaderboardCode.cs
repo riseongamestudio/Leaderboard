@@ -19,7 +19,7 @@ namespace RiseOn.Leaderboard {
 
             static string Describe(LeaderboardCode code) => code switch {
                 LeaderboardCode.NotInitialized => "Leaderboard has not started. Check the Leaderboard step in the boot profile and BootstrapSdk.Report.",
-                LeaderboardCode.NotAuthenticated => "No player is signed in. Call AuthSdk.ConnectAsync first.",
+                LeaderboardCode.NotAuthenticated => "No player is signed in. Call AuthSdk.SignInAsync first.",
                 LeaderboardCode.Unsupported => "This platform does not support this leaderboard operation.",
                 LeaderboardCode.Canceled => "The player or the platform canceled the request.",
                 LeaderboardCode.Busy => "Another request for this board or screen is running. Wait for it to finish.",

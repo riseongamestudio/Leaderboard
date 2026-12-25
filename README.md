@@ -21,11 +21,10 @@ Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and 
 | Unity 6000.7.0f1 or newer | Unity Hub | Editor and builds |
 | [Odin Inspector](https://odininspector.com) 4.1 | By hand from the Asset Store, before this package | Editor controls; every RiseOn package requires it |
 | `com.cysharp.unitask` | Automatic, OpenUPM registry | Async API |
-| `com.riseon.auth` | Automatic, RiseOn registry | Session and `AuthPlayer` |
+| `com.riseon.auth` | Automatic, RiseOn registry | Session and `AuthPlayer`. Brings Google Play Games on Android |
 | `com.riseon.bootstrap` | Automatic, RiseOn registry | Boot steps and startup order |
 | `com.riseon.debug` | Automatic, RiseOn registry | Developer tools |
 | `com.riseon.core` | Automatic, RiseOn registry | Editor controls |
-| `com.google.play.games` | Automatic, OpenUPM registry | Google Play Games on Android |
 | `com.unity.modules.androidjni` | Automatic, built into Unity | Android bridge |
 | `com.unity.modules.uielements` | Automatic, built into Unity | UI Toolkit views |
 | `com.unity.modules.unitywebrequesttexture` | Automatic, built into Unity | Photo downloads |
@@ -50,7 +49,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.leaderboard": "6.0.2"
+    "com.riseon.leaderboard": "6.0.3"
   }
 }
 ```
@@ -136,7 +135,7 @@ Resolve ROLB001 when directly calling wrapped leaderboard APIs. A local justifie
 |---|---|---|
 | Success / Presented / Closed / Granted | The call worked | Use the result |
 | NotInitialized | Leaderboard Boot did not start | Add Leaderboard to the boot plan and check `BootstrapSdk.Report` |
-| NotAuthenticated | No signed-in player | Call `AuthSdk.ConnectAsync` |
+| NotAuthenticated | No signed-in player | Call `AuthSdk.SignInAsync` |
 | ConsentRequired | Friends access is not granted | Call `RequestFriendsAccessAsync` from a button |
 | Denied / Restricted | Friends access is refused | Keep the Global scope as a separate choice |
 | Unsupported | The platform cannot do this | Hide the feature |

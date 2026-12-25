@@ -8,7 +8,7 @@ namespace RiseOn.Leaderboard {
     internal sealed class LeaderboardBootStep : BootStep {
 
         public override string Name => "Leaderboard";
-        public override BootStepSettings CreateDefaults() { var settings = new BootStepSettings { Options = new BootFailureOptions() }; settings.Stages.Add(new(nameof(LeaderboardStage.Prepare), "Preparing leaderboards")); return settings; }
+        public override BootStepSettings CreateDefaults() { var settings = new BootStepSettings { Options = new BootFailureOptions { Title = "Can't load the leaderboard", Message = "Check your internet connection and try again, or play without it.", ContinueFromAttempt = 1 } }; settings.Stages.Add(new(nameof(LeaderboardStage.Prepare), "Preparing leaderboards")); return settings; }
         public override void Declare(BootDeclaration declaration) { declaration.Requires(AuthSdk.Boot); declaration.Stages<LeaderboardStage>(); }
         public override UniTask<BootResult> ExecuteAsync(BootContext context, CancellationToken token) {
             if (token.IsCancellationRequested) return UniTask.FromResult(BootResult.Canceled("Leaderboard boot canceled"));
