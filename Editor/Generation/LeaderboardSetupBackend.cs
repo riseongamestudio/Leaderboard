@@ -107,8 +107,8 @@ namespace RiseOn.Leaderboard.Editor {
             var catalog = AssetDatabase.LoadAssetAtPath<LeaderboardCatalog>(LeaderboardArtifacts.CatalogPath);
             return !EditorUtility.IsDirty(settings) && catalog && !EditorUtility.IsDirty(catalog) && settings.fingerprint == LeaderboardArtifacts.Fingerprint(resolved)
                 && settings.appliedDraft == JsonUtility.ToJson(new LeaderboardArtifacts.CatalogInput { boards = settings.boards })
-                && File.Exists(LeaderboardArtifacts.Output) && File.ReadAllText(LeaderboardArtifacts.Output, Encoding.UTF8) == LeaderboardArtifacts.Code(resolved)
-                && File.Exists(LeaderboardArtifacts.Input) && File.ReadAllText(LeaderboardArtifacts.Input) == JsonUtility.ToJson(resolved, true)
+                && GeneratedText.Matches(LeaderboardArtifacts.Output, LeaderboardArtifacts.Code(resolved))
+                && GeneratedText.Matches(LeaderboardArtifacts.Input, JsonUtility.ToJson(resolved, true))
                 && catalog.fingerprint == settings.fingerprint && JsonUtility.ToJson(new LeaderboardArtifacts.CatalogInput { boards = catalog.boards }) == JsonUtility.ToJson(resolved);
         }
         static IEnumerable<string> Boundaries() {

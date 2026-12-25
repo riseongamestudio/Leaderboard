@@ -70,7 +70,7 @@ namespace RiseOn.Leaderboard.Editor {
             try {
                 if (settings == null) throw new InvalidOperationException("The leaderboard settings are missing but catalog artifacts remain. Restore the settings and choose " + LeaderboardActions.ApplyCatalog + ".");
                 Validate(settings); var resolved = Resolve(settings);
-                if (settings.fingerprint != Fingerprint(resolved) || !File.Exists(Output) || File.ReadAllText(Output, Encoding.UTF8) != Code(resolved) || !File.Exists(Input) || File.ReadAllText(Input) != JsonUtility.ToJson(resolved, true)) throw new InvalidOperationException("Catalog output is missing or stale. Review the draft and choose " + LeaderboardActions.ApplyCatalog + ".");
+                if (settings.fingerprint != Fingerprint(resolved) || !GeneratedText.Matches(Output, Code(resolved)) || !GeneratedText.Matches(Input, JsonUtility.ToJson(resolved, true))) throw new InvalidOperationException("Catalog output is missing or stale. Review the draft and choose " + LeaderboardActions.ApplyCatalog + ".");
                 var catalog = AssetDatabase.LoadAssetAtPath<LeaderboardCatalog>(CatalogPath);
                 if (catalog == null || catalog.fingerprint != settings.fingerprint || JsonUtility.ToJson(new CatalogInput { boards = catalog.boards }) != JsonUtility.ToJson(resolved)) throw new InvalidOperationException("The runtime catalog is missing or stale. Choose " + LeaderboardActions.ApplyCatalog + " for the reviewed settings.");
                 foreach (var board in resolved.boards) {

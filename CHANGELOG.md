@@ -2,6 +2,10 @@
 
 Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.4] - 2026-12-25
+
+- A checkout that changes line endings, which Git does on Windows, no longer makes the generated catalog look edited or out of date.
+
 ## [6.0.3] - 2026-12-25
 
 - The popup for a failed start, when chosen in the step's settings, has its own words instead of a general message.
