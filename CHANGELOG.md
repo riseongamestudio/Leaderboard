@@ -2,6 +2,10 @@
 
 Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.0.6] - 2026-12-28
+
+- Editor only: the simulated leaderboards moved from `Library` to `UserSettings/RiseOn`, so deleting `Library` no longer loses it. It starts over once.
+
 ## [6.0.5] - 2026-12-25
 
 - Android: the native leaderboard screens open. The activity they need was missing from builds.

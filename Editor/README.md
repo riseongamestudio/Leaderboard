@@ -10,6 +10,6 @@ Rename with **Preview renames**, inspect Paths, **Refactor usages**, then **Appl
 
 **Discard edits and pending rename** discards every catalog draft and reverses only refactors not yet recorded by **Apply catalog and outputs**. Applied outputs and Boot settings remain. Leaving the page with drafts requires apply/discard. Reversal needs the captured bytes/script list. If stale, restore the scripts or apply the refactored name before previewing a separate reverse rename. Asset Undo does not reverse source/generated output.
 
-Use Auth simulation for platform/account selection. Leaderboard fixtures choose data/results only in Library/RiseOn/LeaderboardSimulation and have no second auth flag. Complete pending operations, Revoke Friend access, and Expire Friend cache exercise callbacks/invalidations. Simulation is not native evidence.
+Use Auth simulation for platform/account selection. Leaderboard fixtures choose data/results only in UserSettings/RiseOn/LeaderboardSimulation and have no second auth flag. Complete pending operations, Revoke Friend access, and Expire Friend cache exercise callbacks/invalidations. Simulation is not native evidence.
 
 See the [main README](../README.md).

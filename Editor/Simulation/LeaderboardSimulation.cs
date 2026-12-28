@@ -11,7 +11,7 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace RiseOn.Leaderboard.Editor {
     internal enum LeaderboardScenario { Normal, Ties, UnknownRank, NullPlayer, NullName, Unranked, OversizedPage, MovingRows, InvalidEncoding, InvalidMetadata, Quota, UnknownSubmit, ConsentRequired, Denied, Restricted, Pending, OccurrenceChanged }
-    [FilePath("Library/RiseOn/LeaderboardSimulation/Settings.asset", FilePathAttribute.Location.ProjectFolder)]
+    [FilePath("UserSettings/RiseOn/LeaderboardSimulation/Settings.asset", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class LeaderboardFixture : ScriptableSingleton<LeaderboardFixture> {
         [SerializeField] internal LeaderboardScenario scenario;
         [SerializeField] internal int sortingOrder = 30020;
@@ -30,7 +30,7 @@ namespace RiseOn.Leaderboard.Editor {
         }
 
         internal static void DrawSettings() {
-            using var section = Section.Foldout("Leaderboard.Simulation", "Simulation", "Uses AuthSdk's Editor session. Fixtures stay in Library/RiseOn/LeaderboardSimulation.");
+            using var section = Section.Foldout("Leaderboard.Simulation", "Simulation", "Uses AuthSdk's Editor session. Fixtures stay in UserSettings/RiseOn/LeaderboardSimulation.");
             if (!section.Open) return;
             var fixture = LeaderboardFixture.instance;
             ChoiceFieldUtility.Enum(new GUIContent("Scenario"), fixture.scenario, value => { Undo.RecordObject(fixture, "Change leaderboard simulation"); fixture.scenario = value; fixture.Store(); });
