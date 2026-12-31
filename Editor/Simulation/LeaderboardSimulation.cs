@@ -112,7 +112,9 @@ namespace RiseOn.Leaderboard.Editor {
                 bool allowed;
                 try {
                     allowed = Application.isBatchMode || await PermissionStandIn.AskAsync(new PermissionQuestion {
-                        AndroidTitle = "Allow <b>" + Application.productName + "</b> to access your Play Games friends list?",
+                        Screen = PermissionQuestion.Form.Friends,
+                        PlayerName = AuthSdk.State.Self.DisplayName,
+                        AndroidTitle = Application.productName + " wants access to your gaming community list",
                         AndroidIcon = StandInIcon.Mark.GooglePlay
                     }, cancellation.Token) is true;
                 } catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {

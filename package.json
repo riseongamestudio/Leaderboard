@@ -17,7 +17,7 @@
     "com.unity.modules.uielements": "1.0.0",
     "com.unity.modules.unitywebrequesttexture": "1.0.0",
     "com.unity.modules.imageconversion": "1.0.0",
-    "com.riseon.platform": "1.6.0"
+    "com.riseon.platform": "1.8.0"
   },
   "repository": {
     "type": "git",

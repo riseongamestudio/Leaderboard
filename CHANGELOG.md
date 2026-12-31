@@ -4,6 +4,8 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [6.1.0] - 2026-12-31
 
+- Editor: friends access uses the captured white Play Games sheet in both themes, shared with the Friend pack, and the captured Game Center alert on iOS.
+
 - Native leaderboard simulation now presents Play Games or Game Center screens with simulated rows, title, scope, time span, and a close action. Android friends consent uses the same permission stand-in as Friend.
 - Developer fixture controls remain on the settings page and are also available through `leaderboard.simulation.set`; the unused layer setting is removed. Batch mode completes presentation immediately.
 - Depends on `com.riseon.auth` 12.0.0 and Platform stand-ins instead of the internal shared simulation panel.
