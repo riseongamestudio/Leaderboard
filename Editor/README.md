@@ -15,3 +15,5 @@ Use Auth simulation for platform/account selection. Leaderboard fixtures choose 
 See the [main README](../README.md).
 
 Player screens use Platform stand-ins; settings keep all fixture controls. `leaderboard.simulation.set` accepts optional `scenario` with the default `Set` operation. In Play mode, use `Reset`, `Complete`, `Revoke`, or `Expire` without a scenario field for the corresponding settings button. An empty input reports the scenario. Create a preview and apply the exact plan through Core's mutation transaction; stale revisions fail before changing the fixture.
+
+The player view displays the current fixture rows, board title, scope and time span. Android follows the captured white Play Games page. iOS follows [Apple's Game Center overlay](https://developer.apple.com/design/human-interface-guidelines/game-center); actions for unsupported Game Center activities are omitted.

@@ -4,6 +4,8 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [6.1.0] - 2026-12-31
 
+- Render simulated scores in the captured Play Games layout and the current Game Center overlay, retaining the selected board, scope and time span.
+
 - Editor: friends access uses the captured white Play Games sheet in both themes, shared with the Friend pack, and the captured Game Center alert on iOS.
 
 - Native leaderboard simulation now presents Play Games or Game Center screens with simulated rows, title, scope, time span, and a close action. Android friends consent uses the same permission stand-in as Friend.
