@@ -59,7 +59,7 @@ namespace RiseOn.Leaderboard.Editor {
             filters.style.justifyContent = Justify.SpaceBetween;
             Pad(filters, 24, 18);
             content.Add(filters);
-            content.Add(Line(Look.IsIOS ? new Color(1, 1, 1, .1f) : new Color(.86f, .87f, .88f)));
+            content.Add(Line(Look.IsIOS ? PlatformLook.Clear(1, .1f, .3f) : new Color(.86f, .87f, .88f)));
             var rows = new ScrollView();
             rows.style.flexGrow = 1;
             foreach (var row in page.rows) rows.Add(Score(row));

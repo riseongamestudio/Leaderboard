@@ -2,6 +2,10 @@
 
 Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.1.1] - 2027-01-01
+
+- Editor: the divider of the simulated Game Center board keeps its captured strength in a Linear project with Platform 1.8.1.
+
 ## [6.1.0] - 2026-12-31
 
 - Render simulated scores in the captured Play Games layout and the current Game Center overlay, retaining the selected board, scope and time span.
