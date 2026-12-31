@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "RiseOn.Leaderboard.Editor",
   "rootNamespace": "RiseOn.Leaderboard.Editor",
   "references": [
@@ -9,7 +9,9 @@
     "RiseOn.Auth",
     "RiseOn.Bootstrap",
     "RiseOn.Core.Editor",
-    "RiseOn.Auth.Editor"
+    "RiseOn.Auth.Editor",
+    "RiseOn.Platform",
+    "RiseOn.Platform.Platforms.Editor"
   ],
   "includePlatforms": [
     "Editor"

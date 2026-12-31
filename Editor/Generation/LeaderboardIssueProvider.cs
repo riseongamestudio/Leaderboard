@@ -8,6 +8,7 @@ namespace RiseOn.Leaderboard.Editor {
         static LeaderboardIssueProvider() {
             Revision.RegisterContext("leaderboard.authoring", LeaderboardSetupBackend.AuthoringState);
             var actions = new List<ICoreAction>();
+            LeaderboardSimulationAction.Register(actions);
             foreach (var id in new[] { LeaderboardSetupAction.Create, LeaderboardSetupAction.Validate, LeaderboardSetupAction.PreviewCatalog, LeaderboardSetupAction.ApplyCatalog })
                 ProviderRegistry.Register<EmptyActionInput>(new LeaderboardSetupAction(id), actions);
             ProviderRegistry.Register(new LeaderboardIssueProvider(), actions.ToArray());

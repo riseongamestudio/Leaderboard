@@ -8,7 +8,6 @@ using RiseOn.Auth;
 using RiseOn.Leaderboard.Editor;
 using UnityEngine;
 using UnityEngine.TestTools;
-using UnityEngine.UIElements;
 namespace RiseOn.Leaderboard.Tests {
     internal sealed class LeaderboardPlayTests {
         private LeaderboardCatalog catalog;
@@ -26,20 +25,17 @@ namespace RiseOn.Leaderboard.Tests {
             simulation = new SimulationPlatform { scenario = LeaderboardScenario.Normal }; LeaderboardSdk.Initialize(catalog, simulation);
         }
         [UnityTearDown] public IEnumerator Cleanup() { LeaderboardSdk.Shutdown(); UnityEngine.Object.Destroy(catalog); yield return null; }
-        [UnityTest] public IEnumerator SimulationUIUsesDocumentAndActualCloseCompletion() {
-            var show = LeaderboardSdk.ShowAsync(key).AsTask(); yield return null;
-            var host = GameObject.Find("Social simulation dock (Editor only)"); Assert.That(host, Is.Not.Null); Assert.That(host.GetComponent<UIDocument>(), Is.Not.Null);
-            Assert.That(show.IsCompleted, Is.False);
-            var busy = LeaderboardSdk.ShowAsync(key).AsTask(); while (!busy.IsCompleted) yield return null; Assert.That(busy.Result.Code, Is.EqualTo(LeaderboardCode.Busy));
-            SimulationView.Finish(LeaderboardCode.Closed); for (var i = 0; i < 120 && !show.IsCompleted; i++) yield return null;
-            Assert.That(show.IsCompleted, Is.True); Assert.That(show.Result.Code, Is.EqualTo(LeaderboardCode.Closed));
+        [UnityTest] public IEnumerator BatchPresentationCompletesWithoutPlayerInput() {
+            var show = LeaderboardSdk.ShowAsync(key).AsTask();
+            while (!show.IsCompleted) yield return null;
+            Assert.That(show.Result.Code, Is.EqualTo(LeaderboardCode.Closed));
         }
         [UnityTest] public IEnumerator FriendsGrantAndRevokeRetainsNativeScope() {
             if (AuthSdk.State.Platform is not AuthPlatform.Android) Assert.Ignore("Android consent simulation uses Auth's Android profile.");
             simulation.scenario = LeaderboardScenario.ConsentRequired;
             var denied = LeaderboardSdk.LoadTopAsync(key, 1, BoardScope.Friends).AsTask(); while (!denied.IsCompleted) yield return null;
             Assert.That(denied.Result.Code, Is.EqualTo(LeaderboardCode.ConsentRequired));
-            var consent = LeaderboardSdk.RequestFriendsAccessAsync().AsTask(); yield return null; SimulationView.Finish(LeaderboardCode.Granted);
+            var consent = LeaderboardSdk.RequestFriendsAccessAsync().AsTask(); yield return null;
             for (var i = 0; i < 120 && !consent.IsCompleted; i++) yield return null;
             Assert.That(consent.IsCompleted, Is.True); Assert.That(consent.Result.Code, Is.EqualTo(LeaderboardCode.Granted));
             var page = LeaderboardSdk.LoadTopAsync(key, 1, BoardScope.Friends).AsTask(); while (!page.IsCompleted) yield return null; Assert.That(page.Result.IsSuccess, Is.True);

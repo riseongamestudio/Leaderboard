@@ -3,18 +3,17 @@ using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using RiseOn.Auth;
-using RiseOn.Auth.Editor;
 using RiseOn.Core;
 using RiseOn.Core.Editor;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UIElements;
+using RiseOn.Platform.Platforms.Editor;
+using System.Threading;
 namespace RiseOn.Leaderboard.Editor {
     internal enum LeaderboardScenario { Normal, Ties, UnknownRank, NullPlayer, NullName, Unranked, OversizedPage, MovingRows, InvalidEncoding, InvalidMetadata, Quota, UnknownSubmit, ConsentRequired, Denied, Restricted, Pending, OccurrenceChanged }
     [FilePath("UserSettings/RiseOn/LeaderboardSimulation/Settings.asset", FilePathAttribute.Location.ProjectFolder)]
     internal sealed class LeaderboardFixture : ScriptableSingleton<LeaderboardFixture> {
         [SerializeField] internal LeaderboardScenario scenario;
-        [SerializeField] internal int sortingOrder = 30020;
         internal void Store() { Save(true); }
     }
     [InitializeOnLoad] internal static class LeaderboardSimulation {
@@ -26,7 +25,7 @@ namespace RiseOn.Leaderboard.Editor {
             EditorApplication.quitting += Stop;
             Undo.undoRedoPerformed += () => { if (EditorUtility.IsDirty(LeaderboardFixture.instance)) LeaderboardFixture.instance.Store(); };
 
-            static void Stop() { LeaderboardSdk.Shutdown(); Current = null; SimulationView.Close(); }
+            static void Stop() { LeaderboardSdk.Shutdown(); Current = null; }
         }
 
         internal static void DrawSettings() {
@@ -34,8 +33,6 @@ namespace RiseOn.Leaderboard.Editor {
             if (!section.Open) return;
             var fixture = LeaderboardFixture.instance;
             ChoiceFieldUtility.Enum(new GUIContent("Scenario"), fixture.scenario, value => { Undo.RecordObject(fixture, "Change leaderboard simulation"); fixture.scenario = value; fixture.Store(); });
-            EditorGUI.BeginChangeCheck(); var order = EditorGUILayout.IntField("Overlay order", fixture.sortingOrder);
-            if (EditorGUI.EndChangeCheck()) { Undo.RecordObject(fixture, "Change overlay order"); fixture.sortingOrder = Mathf.Clamp(order, 30000, 32767); fixture.Store(); }
             EditorGUILayout.HelpBox("Auth owns the account and platform. Leaderboard simulation never authenticates and never falls back from a native error.", MessageType.Info);
             if (GUILayout.Button("Open Auth simulation")) SettingsService.OpenProjectSettings("Project/RiseOn/Auth");
             if (Application.isPlaying && GUILayout.Button("Reset leaderboard fixture")) { Current?.Reset(); }
@@ -48,6 +45,9 @@ namespace RiseOn.Leaderboard.Editor {
         private readonly Dictionary<string, (long score, int? metadata)> submitted = new();
         private readonly List<UniTaskCompletionSource<Result<NativePage, LeaderboardCode>>> waiting = new();
         private readonly List<UniTaskCompletionSource<Result<LeaderboardCode>>> submitting = new();
+        private CancellationTokenSource question;
+        private bool disposed;
+        private LeaderboardStandIn screen;
         private bool friendsGranted;
         private bool friendsRevoked;
         internal LeaderboardScenario? scenario;
@@ -92,11 +92,44 @@ namespace RiseOn.Leaderboard.Editor {
             var end = Math.Min(total, offset + count);
             return UniTask.FromResult(Result<NativePage, LeaderboardCode>.Success(new NativePage { rows = rows.ToArray(), own = own, next = end < total ? end : null, occurrence = identity, source = "Simulation", stale = false }, LeaderboardCode.Success));
         }
-        public UniTask<Result<LeaderboardCode>> Show(BoardDefinition board, BoardQuery query) { return SimulationView.Show(board.symbol, query); }
+        public async UniTask<Result<LeaderboardCode>> Show(BoardDefinition board, BoardQuery query) {
+            if (Application.isBatchMode) return LeaderboardFailure.Success(LeaderboardCode.Closed);
+            var page = await Load(board, query, null, null);
+            if (!page.IsSuccess) return Result<LeaderboardCode>.Failure(page.Code, page.Error);
+            var opened = screen = new LeaderboardStandIn(board, query, page.Value);
+            await opened.ShowAsync();
+            if (screen == opened) screen = null;
+            return opened.Canceled ? LeaderboardFailure.Of(LeaderboardCode.Canceled, "Show") : LeaderboardFailure.Success(LeaderboardCode.Closed);
+        }
         public UniTask<Result<LeaderboardCode>> RequestFriendsAccess() {
             if (AuthSdk.State.Platform is AuthPlatform.IOS) return UniTask.FromResult(LeaderboardFailure.Of(LeaderboardCode.Unsupported, "RequestFriendsAccess"));
             return Request();
-            async UniTask<Result<LeaderboardCode>> Request() { var result = await SimulationView.Show("Friends access", new(1, BoardScope.Friends, BoardTimeSpan.AllTime), true); friendsGranted = result.Code is LeaderboardCode.Granted; if (friendsGranted) friendsRevoked = false; return result; }
+            async UniTask<Result<LeaderboardCode>> Request() {
+                if (Scenario is LeaderboardScenario.Restricted) return LeaderboardFailure.Of(LeaderboardCode.Restricted, "RequestFriendsAccess");
+                if (Scenario is LeaderboardScenario.Denied) return LeaderboardFailure.Of(LeaderboardCode.Denied, "RequestFriendsAccess");
+                if (friendsGranted) return LeaderboardFailure.Success(LeaderboardCode.Granted);
+                using var cancellation = question = new CancellationTokenSource();
+                bool allowed;
+                try {
+                    allowed = Application.isBatchMode || await PermissionStandIn.AskAsync(new PermissionQuestion {
+                        AndroidTitle = "Allow <b>" + Application.productName + "</b> to access your Play Games friends list?",
+                        AndroidIcon = StandInIcon.Mark.GooglePlay
+                    }, cancellation.Token) is true;
+                } catch (OperationCanceledException) when (cancellation.IsCancellationRequested) {
+                    return LeaderboardFailure.Of(LeaderboardCode.Canceled, "RequestFriendsAccess");
+                } finally {
+                    if (question == cancellation) question = null;
+                }
+                friendsGranted = allowed;
+                if (allowed) friendsRevoked = false;
+                if (scenario.HasValue) scenario = allowed ? LeaderboardScenario.Normal : LeaderboardScenario.Denied;
+                else {
+                    Undo.RecordObject(LeaderboardFixture.instance, "Answer friends access request");
+                    LeaderboardFixture.instance.scenario = allowed ? LeaderboardScenario.Normal : LeaderboardScenario.Denied;
+                    LeaderboardFixture.instance.Store();
+                }
+                return allowed ? LeaderboardFailure.Success(LeaderboardCode.Granted) : LeaderboardFailure.Of(LeaderboardCode.Denied, "RequestFriendsAccess");
+            }
         }
         internal void Revoke() { friendsGranted = false; friendsRevoked = true; LeaderboardSdk.Invalidate(true); }
         internal void Reset() { submitted.Clear(); friendsGranted = false; friendsRevoked = false; LeaderboardSdk.Invalidate(); }
@@ -105,35 +138,7 @@ namespace RiseOn.Leaderboard.Editor {
             foreach (var completion in submitting.ToArray()) completion.TrySetResult(LeaderboardFailure.Success()); submitting.Clear();
         }
         public void Release(object continuation) { }
-        public void Invalidate() { CompletePending(); }
-        public void Dispose() { CompletePending(); SimulationView.Close(); }
-    }
-    internal static class SimulationView {
-        private static SocialSimulationDock dock;
-        private static UniTaskCompletionSource<Result<LeaderboardCode>> completion;
-        private static double last;
-        private static float opacity;
-        private static bool closing;
-        internal static UniTask<Result<LeaderboardCode>> Show(string title, BoardQuery query, bool consent = false) {
-            if (dock != null) { dock.Activate(); return UniTask.FromResult(LeaderboardFailure.Of(LeaderboardCode.Busy, "Show")); }
-            completion = new(); dock = SocialSimulationDock.Open("Leaderboard", LeaderboardFixture.instance.sortingOrder);
-            var root = dock.Root; root.style.opacity = 0;
-            root.Add(new Label("LEADERBOARD SIMULATION · Editor only")); root.Add(new Label(title + " · " + query.scope + " · " + query.timeSpan));
-            if (consent) { root.Add(new Button(() => Finish(LeaderboardCode.Granted)) { text = "Grant Friends access" }); root.Add(new Button(() => Finish(LeaderboardCode.Denied)) { text = "Deny Friends access" }); }
-            else root.Add(new Button(() => Finish(LeaderboardCode.Closed)) { text = "Close simulated native UI" });
-            opacity = 0; closing = false; last = EditorApplication.timeSinceStartup; EditorApplication.update += Update;
-            return completion.Task;
-        }
-        internal static void Finish(LeaderboardCode code) { completion?.TrySetResult(code is LeaderboardCode.Granted or LeaderboardCode.Closed ? LeaderboardFailure.Success(code) : LeaderboardFailure.Of(code, "Show")); completion = null; closing = true; }
-        private static void Update() {
-            if (dock == null || !dock.IsAlive) { Close(); return; }
-            var now = EditorApplication.timeSinceStartup; opacity = Mathf.MoveTowards(opacity, closing ? 0 : 1, (float)(now - last) * 5); last = now;
-            dock.Root.style.opacity = opacity;
-            if (closing && opacity <= 0) Close();
-        }
-        internal static void Close() {
-            completion?.TrySetResult(LeaderboardFailure.Of(LeaderboardCode.Canceled, "Show")); completion = null; EditorApplication.update -= Update;
-            dock?.Dispose(); dock = null;
-        }
+        public void Invalidate() { question?.Cancel(); screen?.Dismiss(); CompletePending(); }
+        public void Dispose() { if (disposed) return; disposed = true; Invalidate(); }
     }
 }

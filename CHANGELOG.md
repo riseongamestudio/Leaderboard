@@ -2,6 +2,12 @@
 
 Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [6.1.0] - 2026-12-31
+
+- Native leaderboard simulation now presents Play Games or Game Center screens with simulated rows, title, scope, time span, and a close action. Android friends consent uses the same permission stand-in as Friend.
+- Developer fixture controls remain on the settings page and are also available through `leaderboard.simulation.set`; the unused layer setting is removed. Batch mode completes presentation immediately.
+- Depends on `com.riseon.auth` 12.0.0 and Platform stand-ins instead of the internal shared simulation panel.
+
 ## [6.0.6] - 2026-12-28
 
 - Editor only: the simulated leaderboards moved from `Library` to `UserSettings/RiseOn`, so deleting `Library` no longer loses it. It starts over once.
@@ -82,7 +88,7 @@ Integrators follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [3.0.1] - 2026-12-09
 
-- Auth 3.0.1 themes all child controls in the shared simulation dock; CI checks action-name contracts on every commit and tag.
+- CI checks action-name contracts on every commit and tag.
 
 ## [3.0.0] - 2026-12-08
 
@@ -117,7 +123,6 @@ Upgrade from 1.0.0 using the public-result renames below.
 - Catalog/refactor instructions and pending-rename errors use the exact action names above.
 - AuthSdk.Boot must run before LeaderboardSdk.Boot. Early calls fail with a reason before creating an adapter.
 - Rename Result<T> to LeaderboardResult<T> and Result to LeaderboardResult. Use Succeeded, Value, Error, VendorDomain, and VendorCode; the three social namespaces can be imported together without aliases.
-- Simulation uses a shared tabbed dock, scrolling controls, Bring controls forward, and per-pack Overlay order.
 - Startup runs through BootStep with explicit pre-start errors. Desktop/WebGL returns Unsupported, Boot returns NotApplicable, and native SDKs are not called.
 - Dependencies are Bootstrapper 3.0.0, Debug 3.0.0, Utils 5.1.1, and Auth 2.0.0 from RiseOn.
 - Move RiseOnLeaderboardSettings.asset and RiseOnLeaderboardCatalog.asset from Assets/Resources to Assets/RiseOn/Leaderboard/Resources. Move Assets/Generated/RiseOn/Leaderboard to Assets/RiseOn/Leaderboard/Generated, preserving .meta files. Tools create new paths only after a click. Choose **Apply catalog and outputs** once after moving to store the snapshot used by **Discard edits and pending rename**.

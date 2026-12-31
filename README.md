@@ -30,6 +30,7 @@ Unity developers use `com.riseon.leaderboard` to submit scores, read pages, and 
 | `com.unity.modules.unitywebrequesttexture` | Automatic, built into Unity | Photo downloads |
 | `com.unity.modules.imageconversion` | Automatic, built into Unity | Photo bytes |
 | `com.apple.unityplugin.gamekit` | RiseOn registry, only for iOS on macOS | Game Center |
+| `com.riseon.platform` | Automatic, RiseOn registry | Player-facing Editor stand-ins |
 
 The `ODIN_INSPECTOR_4_1` scripting symbol must be defined. Desktop players return `Unsupported`.
 
@@ -49,7 +50,7 @@ Install Odin Inspector first. Then add this to `Packages/manifest.json`. Keep th
     { "name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"] }
   ],
   "dependencies": {
-    "com.riseon.leaderboard": "6.0.6"
+    "com.riseon.leaderboard": "6.1.0"
   }
 }
 ```
@@ -61,7 +62,7 @@ Local: set the dependency to a `file:` path, `"com.riseon.leaderboard": "file:D:
 
 ## Before Google Play Games is set up
 
-Follow [Auth's setup states](https://github.com/riseongamestudio/Auth/blob/v5.0.5/README.md#before-google-play-games-is-set-up). Keep the default manifest created by Google's plugin. Do not enter a fake app ID.
+Follow [Auth's setup states](https://github.com/riseongamestudio/Auth/blob/main/README.md#before-google-play-games-is-set-up). Keep the default manifest created by Google's plugin. Do not enter a fake app ID.
 
 With no platform IDs or vendor constant links, an explicit Tester or Marketing request can build with one Leaderboard warning. Final and ordinary Unity builds remain strict. Once platform mapping starts, missing IDs, stale catalogs, broken constant links, and partial mappings block every build type. The same identifier rule applies independently to iOS; Apple SDK/entitlement checks remain mandatory through Auth.
 
@@ -71,7 +72,7 @@ Auth LocalOnly makes operations return NotAuthenticated. If Auth is signed in bu
 
 Loads return `RiseOn.Core.Result<BoardPage<T>, LeaderboardCode>`; other operations return `Result<LeaderboardCode>`. Check `IsSuccess`, then read `Value`, or `Code` and `Error` (Operation, Message, VendorDomain, VendorCode, Exception) on failure; reading `Value` of a failed result throws. Success, Presented, Closed and Granted are the successful codes. Calls return `UniTask`, and canceling the token throws `OperationCanceledException`. `LeaderboardSdk.IsReady` is true after Boot.
 
-Editor simulation shares one UI Toolkit dock with Auth and Friend. Only the selected tab accepts input. **Bring controls forward** raises it to order 32767; the pack's Overlay order applies when selecting its tab again. Controls scroll in narrow windows. **Hide simulation controls** in Auth/Friend or **Close simulated native UI** in Leaderboard closes that pack's controls.
+In Play mode, platform stand-ins show only screens a player would see on the active Android or iOS target, in the Editor's light or dark theme. Developer controls are on the pack's settings page and in Debug.
 
 AuthSdk.Boot precedes dependent boot steps. A call made before Boot finishes waits for it; if Boot fails or the platform is unsupported it returns that code. Desktop/WebGL returns Unsupported and Boot returns NotApplicable with a reason; each pack reports unsupported initialization once.
 
@@ -156,7 +157,7 @@ Resolve ROLB001 when directly calling wrapped leaderboard APIs. A local justifie
 | [Runtime/Platforms](Runtime/Platforms/README.md) | Native developers checking bridges, lifecycle, and evidence limits |
 | [Editor](Editor/README.md) | Developers configuring sources and Apply catalog and outputs / Refactor usages / Discard edits and pending rename |
 | [Tests](Tests/README.md) | Reviewers running Unity, analyzer, and artifact checks |
-| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/v4.0.7/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
+| [Generator~](https://github.com/riseongamestudio/Leaderboard/blob/main/Generator~/README.md) | Maintainers rebuilding the pinned analyzer DLL |
 
 Tests use RiseOn.Core.TestSupport to guard files/metas and clean up their own directories.
 
@@ -188,3 +189,10 @@ Core exposes typed local actions with empty `{}` input:
 - `leaderboard.catalog.apply`: apply the reviewed draft through the official catalog writer; current outputs return `noOp`.
 
 Mutations require an unmodified preview, current revision and Core mutation transaction outside Play mode. Unknown or edited outputs, occupied settings paths, pending source refactors, renames/removals and foreign assembly boundaries fail closed. Settings, catalog, generated inputs/code and metadata are previewed and verified by disk readback. No action signs in, contacts platform services, submits scores, opens native UI, invents console IDs or edits caller source. Console setup/build readiness remains a separate validation.
+
+
+### Editor simulation
+
+**Project Settings > RiseOn > Leaderboard > Simulation** selects simulated rows and failures. `ShowAsync` opens a Play Games or Game Center leaderboard with the board title, requested scope and time span, rows and local score. Closing it returns `Closed`. Android friends consent uses the same Platform permission stand-in and question as Friend. A player's answer is retained in the simulation scenario. Batch presentation returns immediately.
+
+The page's **Reset leaderboard fixture**, **Complete pending operations**, **Revoke Friends access**, and **Expire Friends cache** are also available through Core's `leaderboard.simulation.set`: `{"operation":"Reset"}`, `{"operation":"Complete"}`, `{"operation":"Revoke"}`, and `{"operation":"Expire"}` in Play mode. Use `{"scenario":"ConsentRequired"}` to change the scenario; `{}` reports it. Create a preview and apply the exact plan through Core's mutation transaction.
